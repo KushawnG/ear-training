@@ -1,0 +1,1638 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Relative Ear</title>
+<meta name="description" content="Two progressions, one chord different. Sing into the chord, then name which one has it.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Relative Ear">
+<meta name="theme-color" content="#EDECE8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16181A" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+</head>
+<body>
+<style>
+:root{
+  --bg:#EDECE8; --surface:#F7F6F3; --surface-2:#E4E3DE; --line:#D2D1CB; --line-strong:#B6B5AE;
+  --ink:#1B1D1E; --ink-2:#4A4E51; --muted:#71767A;
+  --brass:#8A5E10; --brass-soft:#C8952F; --brass-wash:rgba(200,149,47,.16);
+  --steel:#31677E; --steel-wash:rgba(49,103,126,.13);
+  --ok:#2F6E36; --ok-wash:rgba(47,110,54,.14);
+  --bad:#9E382C; --bad-wash:rgba(158,56,44,.12);
+  --on-brass:#FBFAF7;
+  --shadow:0 1px 2px rgba(20,22,24,.08),0 8px 24px -16px rgba(20,22,24,.22);
+  --serif:"Newsreader",Georgia,"Times New Roman",serif;
+  --sans:"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#16181A; --surface:#1E2124; --surface-2:#252A2D; --line:#2E3236; --line-strong:#3D4347;
+    --ink:#E4E3DE; --ink-2:#BFC2C2; --muted:#8C9096;
+    --brass:#D8A63C; --brass-soft:#C8952F; --brass-wash:rgba(216,166,60,.14);
+    --steel:#7FB0C6; --steel-wash:rgba(127,176,198,.12);
+    --ok:#7CB377; --ok-wash:rgba(124,179,119,.13);
+    --bad:#D4685C; --bad-wash:rgba(212,104,92,.12);
+    --on-brass:#16181A;
+    --shadow:0 1px 0 rgba(255,255,255,.03),0 14px 30px -20px rgba(0,0,0,.8);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#16181A; --surface:#1E2124; --surface-2:#252A2D; --line:#2E3236; --line-strong:#3D4347;
+  --ink:#E4E3DE; --ink-2:#BFC2C2; --muted:#8C9096;
+  --brass:#D8A63C; --brass-soft:#C8952F; --brass-wash:rgba(216,166,60,.14);
+  --steel:#7FB0C6; --steel-wash:rgba(127,176,198,.12);
+  --ok:#7CB377; --ok-wash:rgba(124,179,119,.13);
+  --bad:#D4685C; --bad-wash:rgba(212,104,92,.12);
+  --on-brass:#16181A;
+  --shadow:0 1px 0 rgba(255,255,255,.03),0 14px 30px -20px rgba(0,0,0,.8);
+}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.5;
+  -webkit-font-smoothing:antialiased;padding:0 0 48px}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:disabled{cursor:default;opacity:.4}
+:focus-visible{outline:2px solid var(--brass);outline-offset:2px;border-radius:3px}
+.eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+header.top{border-bottom:1px solid var(--line);margin-bottom:24px}
+.top-in{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:22px 0 14px}
+.brand{display:flex;align-items:baseline;gap:12px}
+.brand h1{font-family:var(--serif);font-size:27px;font-weight:600;letter-spacing:-.01em;margin:0}
+.brand .tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.top-right{display:flex;align-items:center;gap:8px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 272px;gap:30px;align-items:start}
+@media (max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}}
+
+.ghost{font-family:var(--mono);font-size:11px;letter-spacing:.07em;text-transform:uppercase;
+  padding:8px 13px;border:1px solid var(--line-strong);border-radius:3px;color:var(--ink-2);
+  transition:border-color .16s,color .16s,background .16s}
+.ghost:hover:not(:disabled){border-color:var(--brass);color:var(--brass);background:var(--brass-wash)}
+.solid{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;
+  padding:10px 18px;border-radius:3px;background:var(--brass);color:var(--on-brass);border:1px solid var(--brass);
+  transition:filter .16s}
+.solid:hover:not(:disabled){filter:brightness(1.12)}
+
+/* ---------- how it works ---------- */
+.howto{border:1px solid var(--line);border-left:3px solid var(--brass);border-radius:3px;
+  background:var(--surface);padding:15px 18px;margin-bottom:20px}
+.howto[hidden]{display:none!important}
+.howto h3{margin:0 0 9px;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--muted);font-weight:500}
+.howto ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:7px;counter-reset:s}
+.howto li{counter-increment:s;display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;font-size:13.5px;
+  color:var(--ink-2);line-height:1.45}
+.howto li::before{content:counter(s);font-family:var(--mono);font-size:11px;color:var(--brass);padding-top:2px}
+.howto li b{color:var(--ink);font-weight:600}
+.howto .close{margin-top:12px;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--muted);padding:0}
+.howto .close:hover{color:var(--brass)}
+
+/* ---------- now training ---------- */
+.now{margin-bottom:18px}
+.now-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.now h2{font-family:var(--serif);font-size:34px;font-weight:500;margin:2px 0 0;line-height:1.1;letter-spacing:-.01em}
+.now h2 i{font-style:italic;font-size:22px;color:var(--muted);padding:0 6px}
+.stagechip{font-family:var(--mono);font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--brass);border:1px solid var(--brass);background:var(--brass-wash);padding:4px 9px;border-radius:2px}
+.stagechip.rev{color:var(--steel);border-color:var(--steel);background:var(--steel-wash)}
+.now .hint{margin:9px 0 0;font-size:13.5px;color:var(--ink-2);max-width:66ch}
+.refs{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px;
+  padding-top:13px;border-top:1px solid var(--line)}
+.refs .eyebrow{margin-right:2px}
+.ref{font-family:var(--mono);font-size:11px;letter-spacing:.06em;padding:7px 12px;border-radius:3px;
+  border:1px dashed var(--line-strong);color:var(--ink-2);transition:all .16s;display:flex;align-items:center;gap:7px}
+.ref:hover{border-color:var(--steel);color:var(--steel);background:var(--steel-wash);border-style:solid}
+.ref.playing{border-color:var(--steel);color:var(--steel);background:var(--steel-wash);border-style:solid}
+.ref b{font-family:var(--serif);font-size:15px;font-weight:500;letter-spacing:0}
+.refpair{display:inline-flex;align-items:stretch;border:1px dashed var(--line-strong);border-radius:3px}
+.refpair:hover{border-style:solid;border-color:var(--steel)}
+.refpair>.ref{border:none;border-radius:3px 0 0 3px}
+.reft{border:none;border-left:1px dashed var(--line-strong);border-radius:0 3px 3px 0;padding:0 11px;
+  font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--muted);white-space:nowrap;
+  transition:color .16s,background .16s}
+.refpair:hover>.reft{border-left-style:solid;border-left-color:var(--steel)}
+.reft:hover{color:var(--steel);background:var(--steel-wash)}
+.reft.playing{color:var(--steel);background:var(--steel-wash)}
+.rbtns{display:flex;gap:6px}
+.hear.tn{padding:0 10px;letter-spacing:.08em}
+
+/* ---------- A / B bay ---------- */
+.bay{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:12px}
+.plate{border:1px solid var(--line);border-radius:5px;background:var(--surface);box-shadow:var(--shadow);
+  display:flex;flex-direction:column;transition:border-color .16s;position:relative;overflow:hidden}
+.plate::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;
+  background:radial-gradient(150px 110px at 50% 42%,var(--brass-wash),transparent 70%);transition:opacity .35s}
+.plate:hover{border-color:var(--brass-soft)}
+.plate.playing{border-color:var(--brass)}
+.plate.playing::before{opacity:1}
+.pmain{flex:1;padding:26px 18px 16px;display:flex;flex-direction:column;align-items:center;gap:10px;
+  position:relative;z-index:1;transition:background .16s}
+.pmain:hover{background:var(--brass-wash)}
+.pmain:active{transform:scale(.995)}
+.pmain .id{font-family:var(--serif);font-size:46px;line-height:1;font-weight:500}
+.plate.playing .pmain .id{color:var(--brass)}
+.pmain svg{width:19px;height:19px;fill:var(--brass)}
+.pmain .cnt{font-family:var(--mono);font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.ptones{border-top:1px solid var(--line);padding:11px 10px;position:relative;z-index:1;
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);
+  transition:color .16s,background .16s}
+.ptones:hover{color:var(--steel);background:var(--steel-wash)}
+.ptones.playing{color:var(--steel);background:var(--steel-wash)}
+.compare{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+
+/* ---------- the question ---------- */
+.ask2{border-top:1px solid var(--line);padding-top:18px}
+.ask2[hidden]{display:none!important}
+.ask2 .q{font-family:var(--serif);font-size:24px;font-weight:500;margin:0}
+.ask2 .qsub{margin:5px 0 0;font-size:13.5px;color:var(--muted)}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.ans{padding:17px;border:1px solid var(--line-strong);border-radius:4px;background:var(--surface);
+  font-family:var(--mono);font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-2);
+  transition:all .16s}
+.ans:hover:not(:disabled){border-color:var(--brass);color:var(--brass);background:var(--brass-wash)}
+.ans b{font-family:var(--serif);font-size:19px;font-weight:500;letter-spacing:0;display:block;margin-bottom:3px;color:var(--ink)}
+.ans:hover b{color:var(--brass)}
+
+/* ---------- reveal ---------- */
+.reveal{border-top:1px solid var(--line);padding-top:18px}
+.reveal[hidden]{display:none!important}
+.rv-head strong{font-family:var(--serif);font-size:22px;font-weight:600;display:block}
+.rv-head p{margin:5px 0 0;font-size:13.5px;color:var(--ink-2);max-width:64ch}
+.rv-rows{display:flex;flex-direction:column;gap:8px;margin:16px 0}
+.rv-row{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;align-items:center;gap:13px;
+  padding:11px 14px;border:1px solid var(--line);border-left:3px solid var(--line-strong);border-radius:3px;
+  background:var(--surface)}
+.rv-row.was{border-left-color:var(--brass)}
+.rv-row .rid{font-family:var(--serif);font-size:22px;font-weight:500;width:18px}
+.rv-row .tick{font-family:var(--mono);font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;
+  white-space:nowrap;padding:5px 10px;border-radius:2px}
+.rv-row .tick.ok{color:var(--ok);background:var(--ok-wash)}
+.rv-row .tick.no{color:var(--muted)}
+.hear{height:30px;padding:0 11px 0 9px;border-radius:15px;border:1px solid var(--line-strong);
+  display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10px;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--muted);transition:all .16s}
+.hear:hover{border-color:var(--steel);background:var(--steel-wash);color:var(--steel)}
+.hear.playing{border-color:var(--steel);background:var(--steel-wash);color:var(--steel)}
+.hear svg{width:9px;height:9px;fill:currentColor;flex:none}
+.rv-acts{display:flex;gap:8px;flex-wrap:wrap}
+
+/* chord chart */
+.chart{display:flex;align-items:stretch;flex-wrap:wrap;min-width:0;
+  border-left:1px solid var(--line-strong);border-right:1px solid var(--line-strong)}
+.cell{min-width:56px;padding:5px 10px 4px;text-align:center;border-right:1px solid var(--line);
+  display:flex;flex-direction:column;justify-content:center}
+.cell:last-child{border-right:none}
+.cell .rn{font-family:var(--serif);font-size:19px;line-height:1.2;white-space:nowrap}
+.cell .ltr{font-family:var(--sans);font-size:12px;font-weight:500;line-height:1.3;color:var(--ink-2);white-space:nowrap}
+.cell .frt{font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;color:var(--muted);white-space:nowrap;margin-top:1px}
+.cell.hot{background:var(--brass-wash);box-shadow:inset 0 -2px 0 var(--brass-soft)}
+.cell.hot .rn{color:var(--brass)}
+.cell.dim .rn{color:var(--ink-2)}
+.cell.dim .ltr{color:var(--muted)}
+
+/* ---------- rail ---------- */
+.rail{display:flex;flex-direction:column;gap:2px}
+.mod{padding:15px 0;border-top:1px solid var(--line)}
+.mod:first-child{border-top:none;padding-top:0}
+.mod h3{margin:0 0 10px;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--muted);font-weight:500}
+.stages{display:flex;flex-direction:column;gap:7px;margin-bottom:11px}
+.stg{display:grid;grid-template-columns:16px minmax(0,1fr);gap:9px;align-items:baseline;font-size:12.5px;color:var(--muted)}
+.stg .dot{width:9px;height:9px;border-radius:50%;border:1px solid var(--line-strong);margin-top:4px}
+.stg.done .dot{background:var(--ok);border-color:var(--ok)}
+.stg.cur .dot{background:var(--brass);border-color:var(--brass);box-shadow:0 0 0 3px var(--brass-wash)}
+.stg.cur{color:var(--ink)}
+.stg b{font-weight:600}
+.meter{display:flex;gap:4px;margin:0 0 8px}
+.meter i{flex:1;height:7px;border-radius:1px;background:var(--surface-2);border:1px solid var(--line)}
+.meter i.hit{background:var(--brass);border-color:var(--brass)}
+.meter i.miss{background:transparent;border-color:var(--bad)}
+.note{font-size:12px;color:var(--muted);margin:0}
+.curric{display:flex;flex-direction:column;gap:1px;max-height:250px;overflow-y:auto}
+.cu{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:8px;align-items:baseline;
+  padding:5px 6px;border-radius:2px;font-size:13px;text-align:left;width:100%}
+.cu:hover{background:var(--surface-2)}
+.cu .mk{font-family:var(--mono);font-size:10px;color:var(--muted)}
+.cu .pn{font-family:var(--serif);font-size:15px}
+.cu .st{font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.cu.on{background:var(--brass-wash)}
+.cu.on .pn,.cu.on .mk{color:var(--brass)}
+.cu.gr .mk{color:var(--ok)}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px}
+.row .k{color:var(--muted)}
+.row .v{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:13px}
+label.fld{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:var(--ink-2);padding:5px 0}
+select,input[type=range]{font:inherit;accent-color:var(--brass)}
+select{font-family:var(--mono);font-size:12px;padding:4px 6px;border:1px solid var(--line-strong);border-radius:3px;
+  background:var(--surface);color:var(--ink);max-width:150px}
+input[type=range]{width:112px}
+.sw{width:38px;height:20px;border-radius:10px;border:1px solid var(--line-strong);background:var(--surface-2);
+  position:relative;transition:background .18s,border-color .18s;flex:none}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;
+  background:var(--muted);transition:transform .18s,background .18s}
+.sw[aria-checked="true"]{background:var(--brass-wash);border-color:var(--brass)}
+.sw[aria-checked="true"]::after{transform:translateX(18px);background:var(--brass)}
+.tiny{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);
+  padding:4px 0;text-align:left}
+.tiny:hover{color:var(--bad)}
+.tiny[hidden],.cfm[hidden],.cleared[hidden]{display:none!important}
+.cfm{display:flex;flex-direction:column;gap:9px;margin-top:6px;padding:11px 12px;
+  border:1px solid var(--bad);border-radius:3px;background:var(--bad-wash)}
+.cfm p{margin:0;font-size:12.5px;color:var(--ink-2);line-height:1.4}
+.cfm .btns{display:flex;gap:7px;flex-wrap:wrap}
+.ghost.danger{border-color:var(--bad);color:var(--bad)}
+.ghost.danger:hover:not(:disabled){border-color:var(--bad);color:var(--bad);background:var(--bad-wash)}
+.cleared{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--ok);padding-top:6px}
+footer.wrap{margin:34px auto 0;padding:16px 20px 0;border-top:1px solid var(--line);
+  color:var(--muted);font-size:12.5px;line-height:1.7}
+footer kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line-strong);border-radius:2px;
+  padding:1px 5px;color:var(--ink-2)}
+
+.mobar{display:none}
+@media (max-width:620px){
+  body{padding-bottom:92px}
+  .now h2{font-size:27px}
+  .now h2 i{font-size:18px}
+  .plate{padding:20px 12px 15px}
+  .plate .id{font-size:38px}
+  .ask2 .q{font-size:20px}
+  .ans{padding:15px 10px}
+  .ans b{font-size:17px}
+  .refs{gap:7px}
+  .ref{padding:9px 12px}
+  .ghost{padding:10px 12px}
+  .cell{min-width:44px;padding:4px 6px 3px}
+  .cell .rn{font-size:17px}
+  .cell .ltr{font-size:11px}
+  .rv-row{grid-template-columns:auto auto minmax(0,1fr);gap:9px;padding:10px}
+  .rv-row .tick{grid-column:1/-1;text-align:center}
+  .hear{height:38px;width:38px;padding:0;justify-content:center;border-radius:19px}
+  .hear .hl{display:none}
+  .hear.tn{width:auto;padding:0 11px}
+  .ptones{padding:13px 10px}
+  select{font-size:16px;padding:7px 8px}
+  .brand h1{font-size:23px}
+  footer.wrap{display:none}
+  .mobar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;gap:8px;
+    padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--surface);
+    border-top:1px solid var(--line);box-shadow:0 -10px 26px -20px rgba(0,0,0,.55)}
+  .mo-b{flex:1;height:46px;border-radius:4px;border:1px solid var(--line-strong);color:var(--ink-2);
+    font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+  .mo-b.pri{background:var(--brass);color:var(--on-brass);border-color:var(--brass)}
+}
+/* ---------- sing it back (the Nail the Pitch engine) ---------- */
+.mic{width:12px;height:12px;fill:currentColor;flex:none;vertical-align:-1px;margin-right:6px}
+.ghost.mic-b{display:inline-flex;align-items:center}
+.ghost.sing-on{border-color:var(--steel);color:var(--steel);background:var(--steel-wash)}
+.sing{border:1px solid var(--line);border-left:3px solid var(--steel);border-radius:5px;background:var(--surface);
+  box-shadow:var(--shadow);padding:14px 16px 16px;margin:0 0 18px}
+.sing[hidden]{display:none!important}
+.sg-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.sg-head strong{font-family:var(--serif);font-size:21px;font-weight:500;display:block;line-height:1.2;margin-top:3px}
+.sg-x{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+  padding:6px 2px;flex:none}
+.sg-x:hover{color:var(--steel)}
+.sg-sub{margin:6px 0 0;font-size:13.5px;color:var(--ink-2);max-width:66ch;line-height:1.45}
+.sg-sets{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.sg-set{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;padding:7px 11px;border-radius:3px;
+  border:1px dashed var(--line-strong);color:var(--ink-2);transition:all .16s}
+.sg-set:hover{border-color:var(--steel);color:var(--steel)}
+.sg-set[aria-pressed="true"]{border-style:solid;border-color:var(--steel);color:var(--steel);background:var(--steel-wash)}
+.sg-slots{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 12px}
+.sg-slot{position:relative;min-width:52px;padding:7px 9px 7px;border:1px solid var(--line-strong);border-radius:3px;
+  background:var(--bg);display:flex;flex-direction:column;align-items:center;gap:1px;overflow:hidden;
+  transition:border-color .14s,background .14s}
+.sg-slot b{font-family:var(--serif);font-size:20px;font-weight:500;line-height:1.1;color:var(--ink-2)}
+.sg-slot span{font-family:var(--mono);font-size:9.5px;letter-spacing:.04em;color:var(--muted);white-space:nowrap}
+.sg-slot i{position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--steel)}
+.sg-slot.cur{border-color:var(--steel);background:var(--steel-wash)}
+.sg-slot.cur b{color:var(--steel)}
+.sg-slot.ok{border-color:var(--ok);background:var(--ok-wash)}
+.sg-slot.ok b{color:var(--ok)}
+.sg-slot.ok span{color:var(--ok)}
+.sg-slot.help{border-color:var(--brass-soft);background:var(--brass-wash)}
+.sg-slot.help b,.sg-slot.help span{color:var(--brass)}
+.sg-slot.skip{border-style:dashed;opacity:.55}
+.sg-live{display:grid;grid-template-columns:minmax(0,1fr) 178px;gap:14px;align-items:stretch}
+.sg-fig{position:relative;height:132px;border:1px solid var(--line);border-radius:3px;background:var(--bg);overflow:hidden}
+.sg-fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.sg-read{display:flex;flex-direction:column;justify-content:center;gap:5px;min-width:0}
+.sg-big{font-family:var(--serif);font-size:25px;line-height:1.1;font-weight:500}
+.sg-big.ok{color:var(--ok)} .sg-big.near{color:var(--brass)} .sg-big.far{color:var(--bad)}
+.sg-c{font-family:var(--mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.sg-deg{font-size:13px;color:var(--ink-2)}
+.sg-deg b{font-family:var(--serif);font-size:18px;color:var(--steel);font-weight:500}
+.sg-lvl{height:4px;background:var(--surface-2);border-radius:2px;overflow:hidden;margin-top:3px}
+.sg-lvl i{display:block;height:100%;width:0;background:var(--steel);transition:width .06s linear}
+.sg-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px;align-items:center}
+.sg-acts .solid{display:inline-flex;align-items:center}
+.sg-done{margin:12px 0 0;font-size:13.5px;color:var(--ink-2)}
+.sg-done b{color:var(--ok);font-weight:600}
+.sg-done[hidden],.sg-block[hidden]{display:none!important}
+.sg-block{margin-top:12px;padding:12px 14px;border:1px dashed var(--steel);border-radius:3px;background:var(--steel-wash);
+  font-size:13.5px;line-height:1.5;color:var(--ink-2)}
+.sg-block strong{display:block;color:var(--ink);font-weight:600;margin-bottom:3px}
+.sg-block a{display:inline-flex;margin-top:9px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;
+  text-transform:uppercase;padding:9px 14px;border-radius:3px;background:var(--steel);color:var(--surface);text-decoration:none}
+.nb.singing{box-shadow:inset 0 0 0 2px var(--steel)}
+.plate.singing{border-color:var(--steel)}
+@media (max-width:620px){
+  .sing{padding:13px 13px 14px}
+  .sg-live{grid-template-columns:minmax(0,1fr);gap:9px}
+  .sg-read{flex-direction:row;align-items:baseline;flex-wrap:wrap;column-gap:12px;row-gap:2px}
+  .sg-lvl{flex-basis:100%}
+  .sg-fig{height:116px}
+  .sg-acts .ghost,.sg-acts .solid{padding:11px 12px}
+}
+.hear .mic{margin-right:0}
+a.ghost{text-decoration:none;display:inline-flex;align-items:center}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<header class="top">
+  <div class="wrap top-in">
+    <div class="brand">
+      <h1>Relative Ear</h1>
+      <span class="tag">chord function training</span>
+    </div>
+    <div class="top-right">
+      <button class="ghost" id="helpBtn">? How it works</button>
+      <select id="pairSel" aria-label="Chord pair"></select>
+    </div>
+  </div>
+</header>
+
+<div class="wrap layout">
+  <main>
+    <section class="howto" id="howto">
+      <h3>How this works</h3>
+      <ol>
+        <li><span><b>You are learning one chord against one other chord.</b> Right now that pair is shown below. Everything you hear is in the same key, so each chord always has the same job. Every sound is a full strummed guitar chord — never a single note.</span></li>
+        <li><span><b>A and B are the same progression with one chord swapped.</b> Nothing is labelled. Play A as many times as you like, play B as many times as you like, play them back to back. Repetition is the training, not cheating. Stuck, or want it clearer? <b>1 · 3 · 5</b> takes the one chord that differs and plays its root, third and fifth on their own as a quick arpeggio — the chord pulled apart so you can hear what it is built from. Free, any time, before or after you answer.</span></li>
+        <li><span><b>Then answer one question: which one has the chord being asked about.</b> After you answer you see both progressions written out, and can replay them knowing which was which.</span></li>
+        <li><span><b>Get it right consistently and the frame moves.</b> Same two chords, new progressions, then new keys — so you learn how the chord <em>behaves</em>, not how one tune goes. Then the next pair of chords begins.</span></li>
+        <li><span><b>And sing the chord over the drone.</b> <em>Over the drone</em> holds the tonic underneath and labels each chord tone with its degree <em>in the key</em> rather than its job in the chord. That is this whole tool said in one sound: play <strong>V</strong> in C and its third is the 7th degree — sing it against a C drone and you feel exactly why V pulls home. Play <strong>IV</strong> and its third is the 6th, which goes soft instead of pulling. The chord stops being a shape and becomes a set of places. Start here on a new pair.</span></li>
+        <li><span><b>Sing into the chord before you answer.</b> Tap <em>Sing into the chord</em> and the microphone follows your voice, in any octave. Find home, then find any note living inside the chord that changes — in A, then in B. Root, third or fifth all count, and the app tells you only that you are <em>in</em> it, never which one you found: naming the tone would hand you the chord before you had worked it out. Putting your own voice inside a chord is the fastest way to stop hearing it as one lump of sound.</span></li>
+        <li><span><b>Afterwards, take the chord apart.</b> Once you have answered, <em>Sing the chord apart</em> opens four drills on either side, with the degrees showing: sing the <b>arpeggio</b> root to fifth, <b>find all three</b> tones in any order without being told which is which, isolate <b>the third</b> — the one note that decides major from minor — or sing the <b>bass line</b> under the whole progression.</span></li>
+      </ol>
+      <button class="close" id="howtoClose">Got it — hide this</button>
+    </section>
+
+    <section class="now">
+      <div class="now-head">
+        <div>
+          <span class="eyebrow">Now training</span>
+          <h2 id="pairTitle">V <i>vs</i> IV</h2>
+        </div>
+        <span class="stagechip" id="stageChip">Stage 1 of 3</span>
+      </div>
+      <p class="hint" id="pairHint">—</p>
+      <div class="refs">
+        <span class="eyebrow">Reference</span>
+        <span class="refpair"><button class="ref" id="refA"></button><button class="reft" id="refAt">1·3·5</button></span>
+        <span class="refpair"><button class="ref" id="refB"></button><button class="reft" id="refBt">1·3·5</button></span>
+        <button class="ref" id="refHome">↻ Home chord</button>
+      </div>
+    </section>
+
+    <div class="bay">
+      <div class="plate" id="plateA">
+        <button class="pmain" data-s="0" aria-label="Play progression A">
+          <span class="id">A</span>
+          <svg viewBox="0 0 24 24"><path d="M7 4l14 8-14 8z"/></svg>
+          <span class="cnt" id="cntA">not played yet</span>
+        </button>
+        <button class="ptones" data-s="0">1 · 3 · 5</button>
+      </div>
+      <div class="plate" id="plateB">
+        <button class="pmain" data-s="1" aria-label="Play progression B">
+          <span class="id">B</span>
+          <svg viewBox="0 0 24 24"><path d="M7 4l14 8-14 8z"/></svg>
+          <span class="cnt" id="cntB">not played yet</span>
+        </button>
+        <button class="ptones" data-s="1">1 · 3 · 5</button>
+      </div>
+    </div>
+
+    <div class="compare">
+      <button class="ghost" id="abBtn">A then B</button>
+      <button class="ghost" id="baBtn">B then A</button>
+      <button class="ghost" id="loopBtn">A B A B</button>
+      <button class="ghost mic-b" id="singBtn"><svg class="mic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3m5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11z"/></svg>Sing into the chord</button>
+      <button class="ghost mic-b" id="droneBtn"><svg class="mic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h2v2H4zm3.5-3h2v8h-2zM11 4h2v16h-2zm3.5 4h2v8h-2zM18 11h2v2h-2z"/></svg>Over the drone</button>
+      <button class="ghost" id="stopBtn">Stop</button>
+    </div>
+
+    <section class="sing" id="sing" hidden></section>
+
+    <section class="ask2" id="ask">
+      <p class="q" id="askQ">—</p>
+      <p class="qsub" id="askSub">—</p>
+      <div class="answers">
+        <button class="ans" data-s="0"><b>A</b> has it</button>
+        <button class="ans" data-s="1"><b>B</b> has it</button>
+      </div>
+    </section>
+
+    <section class="reveal" id="reveal" hidden>
+      <div class="rv-head"><strong id="rvHead">—</strong><p id="rvBody">—</p></div>
+      <div class="rv-rows" id="rvRows"></div>
+      <div class="rv-acts">
+        <button class="ghost" id="rvAgain">Hear them back to back</button>
+        <button class="ghost mic-b" id="rvSing"><svg class="mic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3m5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11z"/></svg>Sing the chord apart</button>
+        <button class="solid" id="nextBtn">Next →</button>
+      </div>
+    </section>
+  </main>
+
+  <aside class="rail">
+    <div class="mod">
+      <h3>Progress on this pair</h3>
+      <div class="stages" id="stages"></div>
+      <div class="meter" id="meter"></div>
+      <p class="note" id="meterNote">—</p>
+    </div>
+
+    <div class="mod">
+      <h3>Key</h3>
+      <div class="row"><span class="k" id="keyLine">C major</span><span class="v" id="keyKind">fixed</span></div>
+    </div>
+
+    <div class="mod">
+      <h3>The curriculum</h3>
+      <div class="curric" id="curric"></div>
+    </div>
+
+    <div class="mod">
+      <h3>Running tally</h3>
+      <div class="row"><span class="k">Correct</span><span class="v" id="stCorrect">0 / 0</span></div>
+      <div class="row"><span class="k">Streak</span><span class="v" id="stStreak">0</span></div>
+    </div>
+
+    <div class="mod">
+      <h3>Singing</h3>
+      <div class="row"><span class="k">Notes sung in tune</span><span class="v" id="sgNotes">0 / 0</span></div>
+      <div class="row"><span class="k">Lines sung clean</span><span class="v" id="sgLines">0 / 0</span></div>
+      <p class="note" style="margin-top:6px">Kept apart from your progress: singing never moves a stage on or holds it back.</p>
+    </div>
+
+    <div class="mod">
+      <h3>Setup</h3>
+      <label class="fld">Key<select id="keySel"></select></label>
+      <label class="fld">Tempo<input type="range" id="tempo" min="54" max="132" step="2"></label>
+      <label class="fld">Home chord before each play<button class="sw" id="swPre" role="switch" aria-checked="false"></button></label>
+      <label class="fld">Tonic drone<button class="sw" id="swDrone" role="switch" aria-checked="false"></button></label>
+      <label class="fld">Drone level<input type="range" id="droneVol" min="0" max="1" step="0.05"></label>
+      <label class="fld">Fifth in the drone<button class="sw" id="swFifth" role="switch" aria-checked="true"></button></label>
+      <label class="fld">Show fingerings<button class="sw" id="swFrets" role="switch" aria-checked="true"></button></label>
+      <label class="fld">Let stage 3 roam keys<button class="sw" id="swAuto" role="switch" aria-checked="false"></button></label>
+      <label class="fld">Sing home first<button class="sw" id="swHome" role="switch" aria-checked="true"></button></label>
+      <label class="fld">Singing tolerance<select id="tolSel">
+        <option value="easy">easy · ±40¢</option><option value="standard">standard · ±25¢</option><option value="tight">tight · ±12¢</option>
+      </select></label>
+      <button class="tiny" id="resetBtn">Reset all progress</button>
+      <div class="cfm" id="resetCfm" hidden>
+        <p>Erase every pair, every stage and the tally, and start again at pair 01?</p>
+        <div class="btns">
+          <button class="ghost danger" id="resetYes">Erase it</button>
+          <button class="ghost" id="resetNo">Cancel</button>
+        </div>
+      </div>
+      <p class="cleared" id="cleared" hidden>Progress cleared — back to pair 01, stage 1.</p>
+    </div>
+  </aside>
+</div>
+
+<div class="mobar" id="mobar">
+  <button class="mo-b" id="moA">A</button>
+  <button class="mo-b pri" id="moAB">A / B</button>
+  <button class="mo-b" id="moB">B</button>
+  <button class="mo-b" id="moHome">↻</button>
+  <button class="mo-b" id="moSing">Sing</button>
+</div>
+
+<footer class="wrap">
+  <kbd>A</kbd> play A · <kbd>B</kbd> play B · <kbd>Space</kbd> A then B · <kbd>Z</kbd>/<kbd>X</kbd> chord tones of A/B ·
+  <kbd>H</kbd> home chord · <kbd>S</kbd> sing · <kbd>1</kbd>/<kbd>2</kbd> answer A/B · <kbd>Enter</kbd> next · <kbd>Esc</kbd> stop.<br>
+  Play each side as many times as you need. There is no penalty for repetition — comparing is the training.
+</footer>
+<script src="../shared/settings.js"></script>
+<script src="../shared/sing.js"></script>
+<script>
+/* ============================ music theory ============================ */
+const QUAL = {
+  maj:{iv:[0,4,7],sym:''}, min:{iv:[0,3,7],sym:'m'}, dim:{iv:[0,3,6],sym:'dim'},
+  maj7:{iv:[0,4,7,11],sym:'maj7'}, min7:{iv:[0,3,7,10],sym:'m7'}, dom7:{iv:[0,4,7,10],sym:'7'},
+  sus4:{iv:[0,5,7],sym:'sus4'}
+};
+const CH = {
+  'I':[0,'maj',0],'Imaj7':[0,'maj7',0],'i':[0,'min',0],'I6':[0,'maj',1],'I64':[0,'maj',2],
+  'ii':[2,'min',0],'ii7':[2,'min7',0],'II':[2,'maj',0],
+  'iii':[4,'min',0],'III':[4,'maj',0],
+  'IV':[5,'maj',0],'iv':[5,'min',0],'IV6':[5,'maj',1],
+  'V':[7,'maj',0],'V7':[7,'dom7',0],'V6':[7,'maj',1],'Vsus4':[7,'sus4',0],
+  'vi':[9,'min',0],'vi7':[9,'min7',0],'VI':[9,'maj',0],
+  'viio':[11,'dim',0],
+  'bIII':[3,'maj',0],'bVI':[8,'maj',0],'bVII':[10,'maj',0]
+};
+const LABEL = {
+  'I':'I','Imaj7':'Imaj⁷','i':'i','I6':'I⁶','I64':'I⁶₄','ii':'ii','ii7':'ii⁷','II':'II','iii':'iii','III':'III',
+  'IV':'IV','iv':'iv','IV6':'IV⁶','V':'V','V7':'V⁷','V6':'V⁶','Vsus4':'Vsus⁴','vi':'vi','vi7':'vi⁷','VI':'VI',
+  'viio':'vii°','bIII':'♭III','bVI':'♭VI','bVII':'♭VII'
+};
+const GLOSS = {
+  'II':'the V of V — a dominant borrowed to push into V','III':'the V of vi','VI':'the V of ii',
+  'iv':'IV turned minor, borrowed from the parallel minor key',
+  'bVII':'a major chord one whole step below home, borrowed from the parallel minor',
+  'bVI':'borrowed from the parallel minor','bIII':'borrowed from the parallel minor',
+  'i':'home turned minor',
+  'I6':'the home chord with its third in the bass','I64':'the home chord with its fifth in the bass',
+  'IV6':'IV with its third in the bass','V6':'V with its third in the bass',
+  'viio':'the leading-tone diminished chord'
+};
+const SHARP = ['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+const FLAT  = ['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'];
+const KEYS = [
+  {name:'C',pc:0,flats:true},{name:'G',pc:7,flats:false},{name:'D',pc:2,flats:false},
+  {name:'A',pc:9,flats:false},{name:'E',pc:4,flats:false},{name:'F',pc:5,flats:true},
+  {name:'B♭',pc:10,flats:true},{name:'E♭',pc:3,flats:true}
+];
+const QWORD = {maj:'major', min:'minor', dim:'diminished', maj7:'major 7th',
+  min7:'minor 7th', dom7:'dominant 7th', sus4:'suspended 4th'};
+/* "G major", "D minor", "B diminished" — the chord, said out loud, so it can
+   never be mistaken for a single scale note. */
+function spokenName(num, key){
+  const [semi, q, inv] = CH[num];
+  const tbl = (key.flats || num[0] === 'b') ? FLAT : SHARP;
+  let s = tbl[(key.pc + semi) % 12] + ' ' + QWORD[q];
+  if(inv) s += ' (' + chordName(num, key) + ')';
+  return s;
+}
+function chordName(num, key){
+  const [semi,q,inv] = CH[num];
+  const pc = (key.pc + semi) % 12;
+  const tbl = (key.flats || num[0] === 'b') ? FLAT : SHARP;
+  let s = tbl[pc] + QUAL[q].sym;
+  if(inv) s += '/' + tbl[(pc + QUAL[q].iv[inv]) % 12];
+  return s;
+}
+
+/* ============================ fretboard ============================ */
+/* Standard tuning, low to high. Voicings are searched as real fingerings:
+   a 4-fret window (open strings always allowed), correct bass note, no
+   orphaned strings. The search is deterministic, so a chord shared by two
+   options is fingered and sounded identically in both. */
+const TUNING = [40, 45, 50, 55, 59, 64];
+const vCache = new Map();
+
+function fretVoicing(num, key, prevPos){
+  const ck = num + '|' + key.pc + '|' + (prevPos == null ? 'x' : prevPos);
+  if(vCache.has(ck)) return vCache.get(ck);
+  const [semi, q, inv] = CH[num];
+  const rootPc = (key.pc + semi) % 12;
+  const pcs = QUAL[q].iv.map(i => (rootPc + i) % 12);
+  const bassPc = (rootPc + QUAL[q].iv[inv]) % 12;
+
+  let best = null, bestScore = 1e9;
+  const test = (frets, w, minStrings) => {
+    const snd = [];
+    for(let i = 0; i < 6; i++) if(frets[i] !== null) snd.push({s:i, m:TUNING[i] + frets[i], f:frets[i]});
+    if(snd.length < minStrings) return;
+    if(snd[0].m % 12 !== bassPc) return;                       // required bass note
+    const cov = new Set(snd.map(x => x.m % 12));
+    if(cov.size < pcs.length) return;                          // every chord tone present
+    const fret = snd.filter(x => x.f > 0);
+    const opens = snd.length - fret.length;
+    let atW = 0, above = 0;
+    fret.forEach(x => { if(x.f === w) atW++; else above++; });
+    if(atW >= 2 && opens > 0) return;                          // a barre stops the open strings
+    const fingers = (atW > 0 ? 1 : 0) + above;
+    if(fingers > 4) return;                                    // one hand, four fingers
+    let sc = -2.0 * snd.length          // more strings ringing is fuller
+           + w * 1.1                    // low positions are the idiomatic ones
+           + opens * w * 0.9            // open strings only belong down the neck
+           + fingers * 0.35;
+    for(let i = 1; i < snd.length; i++) if(snd[i].s !== snd[i-1].s + 1) sc += 2.6;   // orphaned string
+    if(snd[snd.length-1].s !== 5) sc += 1.0;                                          // top string silent
+    if(fret.length) sc += (Math.max(...fret.map(x => x.f)) - Math.min(...fret.map(x => x.f))) * 0.5;
+    if(prevPos != null) sc += Math.abs(w - prevPos) * 0.6;                            // stay near last shape
+    sc += Math.max(0, 59 - snd[snd.length-1].m) * 0.3;
+    if(snd.length > 1 && Math.abs(snd[1].m - snd[0].m) < 3) sc += 2.2;                // muddy low interval
+    if(sc < bestScore){ bestScore = sc; best = {frets:frets.slice(), notes:snd, pos:w}; }
+  };
+
+  for(const minS of [4, 3]){
+    for(let w = 0; w <= 11; w++){
+      const opts = TUNING.map(open => {
+        const list = [null];
+        for(let f = 0; f <= 14; f++){
+          if(f !== 0 && (f < w || f > w + 3)) continue;
+          if(pcs.includes((open + f) % 12)) list.push(f);
+        }
+        return list;
+      });
+      const cur = new Array(6);
+      (function rec(si){
+        if(si === 6){ test(cur, w, minS); return; }
+        for(const f of opts[si]){ cur[si] = f; rec(si + 1); }
+      })(0);
+    }
+    if(best) break;
+  }
+  if(!best){
+    const notes = [0, 1, 2].map(i => ({s:i, m:TUNING[i] + ((bassPc - TUNING[i]) % 12 + 12) % 12, f:0}));
+    best = {frets:[null,null,null,null,null,null], notes, pos:0};
+  }
+  vCache.set(ck, best);
+  return best;
+}
+function fretStr(v){
+  const a = v.frets.map(f => f === null ? 'x' : String(f));
+  return a.some(x => x.length > 1) ? a.join('-') : a.join('');
+}
+
+/* ============================ audio ============================ */
+let ctx = null, bodyIn = null, dry = null, wet = null, master = null, live = [], drone = null;
+const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+function mulberry32(a){ return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a);
+  t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function hash(str){ let h = 2166136261; for(let i = 0; i < str.length; i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+
+function audio(){
+  if(ctx) return ctx;
+  ctx = new (window.AudioContext || window.webkitAudioContext)();
+  master = ctx.createGain(); master.gain.value = 0.85; master.connect(ctx.destination);
+  dry = ctx.createGain(); dry.gain.value = 0.94; dry.connect(master);
+  wet = ctx.createGain(); wet.gain.value = 0.2; wet.connect(master);
+  const conv = ctx.createConvolver(); conv.buffer = makeIR(1.9, 3.1); conv.connect(wet);
+
+  /* guitar body: Helmholtz air mode, top-plate modes, presence, and a soft top end */
+  const mk = (type, f, q, g) => { const b = ctx.createBiquadFilter(); b.type = type;
+    b.frequency.value = f; b.Q.value = q; if(g != null) b.gain.value = g; return b; };
+  const chain = [
+    mk('highpass', 62, 0.7), mk('peaking', 97, 1.3, 5.5), mk('peaking', 204, 1.7, 3.4),
+    mk('peaking', 432, 2.1, 2.3), mk('peaking', 1150, 1.0, -2.6), mk('peaking', 2650, 0.85, 3.6),
+    mk('lowpass', 9000, 0.6)
+  ];
+  for(let i = 0; i < chain.length - 1; i++) chain[i].connect(chain[i + 1]);
+  const out = chain[chain.length - 1];
+  out.connect(dry); out.connect(conv);
+  bodyIn = chain[0];
+  return ctx;
+}
+function makeIR(sec, decay){
+  const sr = ctx.sampleRate, n = Math.floor(sr * sec), b = ctx.createBuffer(2, n, sr);
+  for(let ch = 0; ch < 2; ch++){
+    const d = b.getChannelData(ch);
+    let lp = 0;
+    for(let i = 0; i < n; i++){
+      const w = (Math.random() * 2 - 1) * Math.pow(1 - i / n, decay);
+      lp += (w - lp) * 0.45;                       // darker tail, less fizz
+      d[i] = i < sr * 0.012 ? 0 : lp;              // small pre-delay
+    }
+  }
+  return b;
+}
+
+/* Karplus–Strong with a physical initial condition: a triangular string
+   displacement at the pick point plus a little pick noise, then a short
+   broadband transient for the pick attack itself. */
+function pluck(L, R, sr, startT, freq, dur, gain, pan, rnd, open){
+  const i0 = Math.floor(startT * sr), n = Math.floor(dur * sr);
+  if(n <= 0 || i0 >= L.length) return;
+  const Ld = Math.max(2, Math.round(sr / freq));
+  const line = new Float32Array(Ld);
+  const pp = 0.17 + rnd() * 0.08;
+  let noise = 0, mean = 0;
+  for(let i = 0; i < Ld; i++){
+    const x = i / Ld;
+    const tri = x < pp ? x / pp : (1 - x) / (1 - pp);
+    noise += ((rnd() * 2 - 1) - noise) * 0.55;
+    line[i] = (tri - 0.5) * 1.35 + noise * 0.3;
+    mean += line[i];
+  }
+  mean /= Ld;
+  for(let i = 0; i < Ld; i++) line[i] -= mean;
+
+  const gl = gain * Math.cos((pan + 1) * Math.PI / 4), gr = gain * Math.sin((pan + 1) * Math.PI / 4);
+  const damp = open ? 0.99805 : 0.99655;
+  const bright = open ? 0.9 : 0.86;
+  let p = 0, st = 0;
+
+  /* pick attack transient */
+  const tl = Math.min(Math.floor(sr * 0.006), n);
+  let prevN = 0;
+  for(let i = 0; i < tl; i++){
+    const idx = i0 + i; if(idx >= L.length) break;
+    const w = rnd() * 2 - 1, hp = w - prevN; prevN = w;
+    const e = Math.pow(1 - i / tl, 3) * gain * 0.1;
+    L[idx] += hp * e * gl / gain; R[idx] += hp * e * gr / gain;
+  }
+  for(let i = 0; i < n; i++){
+    const idx = i0 + i; if(idx >= L.length) break;
+    let env = 1;
+    if(i < 40) env = i / 40;
+    const rem = n - i; if(rem < 2400) env *= rem / 2400;
+    const s = line[p] * env;
+    L[idx] += s * gl; R[idx] += s * gr;
+    st += (0.5 * (line[p] + line[(p + 1) % Ld]) * damp - st) * bright;
+    line[p] = st;
+    p = (p + 1) % Ld;
+  }
+}
+
+function finish(L, R, n){
+  let pk = 0;
+  for(let i = 0; i < n; i++){ const a = Math.abs(L[i]); if(a > pk) pk = a; const b = Math.abs(R[i]); if(b > pk) pk = b; }
+  const g = pk > 0.8 ? 0.8 / pk : 1;
+  const buf = ctx.createBuffer(2, n, ctx.sampleRate);
+  const cl = buf.getChannelData(0), cr = buf.getChannelData(1);
+  const fade = Math.min(Math.floor(0.25 * ctx.sampleRate), n);
+  for(let i = 0; i < n; i++){
+    const e = i > n - fade ? (n - i) / fade : 1;
+    cl[i] = L[i] * g * e; cr[i] = R[i] * g * e;
+  }
+  return buf;
+}
+
+function strum(L, R, sr, t0, v, dur, rnd, down, force){
+  const order = down ? v.notes : v.notes.slice().reverse();
+  const step = 0.0145 + rnd() * 0.005;
+  order.forEach((nt, k) => {
+    const t = t0 + k * step + rnd() * 0.0025;
+    const low = nt.s < 2 ? 0.14 : nt.s > 3 ? -0.05 : 0;
+    const g = (force + low) * (0.9 + rnd() * 0.2);
+    const cents = (rnd() - 0.5) * 6;
+    const pan = -0.3 + nt.s * 0.12;
+    pluck(L, R, sr, t, mtof(nt.m) * Math.pow(2, cents / 1200), dur, g, pan, rnd, nt.f === 0);
+  });
+}
+
+function renderProg(nums, key, chordDur){
+  audio();
+  const sr = ctx.sampleRate, tail = 3.4;
+  const musical = chordDur * nums.length;
+  const n = Math.ceil((musical + tail) * sr);
+  const L = new Float32Array(n), R = new Float32Array(n);
+  let pos = null;
+  nums.forEach((num, i) => {
+    const v = fretVoicing(num, key, pos);
+    pos = v.pos;
+    const rnd = mulberry32(hash(num + i + key.pc + fretStr(v)));
+    const last = i === nums.length - 1;
+    strum(L, R, sr, i * chordDur, v, last ? 3.3 : chordDur + 0.55, rnd, i % 2 === 0, 0.62);
+  });
+  const buf = finish(L, R, n);
+  buf._dur = musical;
+  return buf;
+}
+function renderPrimer(key){
+  audio();
+  const sr = ctx.sampleRate, n = Math.ceil(3.4 * sr);
+  const L = new Float32Array(n), R = new Float32Array(n);
+  const v = fretVoicing('I', key, null);
+  const rnd = mulberry32(hash('primer' + key.pc));
+  /* slow roll so the home chord registers as a reference, then its root alone */
+  v.notes.forEach((nt, k) => {
+    const pan = -0.3 + nt.s * 0.12;
+    pluck(L, R, sr, k * 0.075, mtof(nt.m), 3.3, (nt.s < 2 ? 0.74 : 0.62), pan, rnd, nt.f === 0);
+  });
+  pluck(L, R, sr, 1.62, mtof(v.notes[0].m + 12), 1.5, 0.5, 0, rnd, true);
+  const buf = finish(L, R, n);
+  buf._dur = 2.35;
+  return buf;
+}
+
+function stopAll(){
+  Sing.muteFor(0.35);                 /* the room's reverb tail */
+  live.forEach(s => { try{ s.stop(); }catch(e){} });
+  live = [];
+  document.querySelectorAll('.playing').forEach(el => el.classList.remove('playing'));
+}
+function playSeq(items){
+  audio();
+  if(ctx.state === 'suspended') ctx.resume();
+  stopAll();
+  let t = ctx.currentTime + 0.04, total = 0;
+  items.forEach(it => {
+    const s = ctx.createBufferSource(); s.buffer = it.buf; s.connect(bodyIn); s.start(t); live.push(s);
+    if(it.onStart) setTimeout(it.onStart, Math.max(0, (t - ctx.currentTime) * 1000));
+    const step = (it.buf._dur || it.buf.duration) + (it.gap || 0);
+    t += step; total += step;
+  });
+  return total;
+}
+/* A harmonic-rich wave for the drone voices. A stack of sines sounds
+   sterile; what gives a tanpura its body is a long partial series with the
+   upper ones still singing — the jivari buzz. Twelve partials, shaped to
+   fall off gently rather than steeply. */
+let droneWave = null;
+function tanpuraWave(){
+  if(droneWave) return droneWave;
+  const amps = [0, 1, .62, .45, .34, .30, .24, .17, .13, .10, .07, .05, .04];
+  const real = new Float32Array(amps.length), imag = new Float32Array(amps.length);
+  for(let i = 1; i < amps.length; i++) imag[i] = amps[i];
+  droneWave = ctx.createPeriodicWave(real, imag);
+  return droneWave;
+}
+
+/* The tanpura spine: Pa-Sa-Sa-Sa. Pa is the 5th degree voiced BELOW the
+   tonic — a fourth down, not a fifth, because it is the 5th of the key
+   dropped an octave. In C that is G1 at 49 Hz, which also sits under the
+   pitch detector's 62 Hz floor, so the drone can never be read as your
+   voice. Then the tonic across three octaves.
+
+   Each voice is detuned a few cents against its neighbours so the stack
+   breathes instead of sitting still — except the tonic itself, which stays
+   exact, because it is the reference every cents reading is measured from. */
+function setDrone(on, key){
+  if(!on){
+    if(drone){ const d = drone; try{ d.g.gain.setTargetAtTime(0, ctx.currentTime, .15); }catch(e){}
+      setTimeout(() => d.o.forEach(o => { try{ o.stop(); }catch(e){} }), 700); }
+    drone = null; return;
+  }
+  audio();
+  if(ctx.state === 'suspended') ctx.resume();
+  if(drone) setDrone(false);
+  const g = ctx.createGain(); g.gain.value = 0; g.connect(master);
+  const lpf = ctx.createBiquadFilter();
+  lpf.type = 'lowpass'; lpf.frequency.value = 1250; lpf.Q.value = 0.4; lpf.connect(g);
+
+  const wave = tanpuraWave(), sa = 36 + key.pc;
+  const fifth = S.settings.droneFifth !== false;
+  const voices = [
+    fifth ? {midi:sa - 5, gain:0.46, detune:-4} : null,   /* Pa, a fourth below Sa */
+    {midi:sa - 12, gain:0.40, detune:+3},                 /* Sa, an octave below */
+    {midi:sa,      gain:1.00, detune:0},                  /* Sa — the reference, exact */
+    {midi:sa + 12, gain:0.54, detune:-2}                  /* Sa, an octave above */
+  ].filter(Boolean);
+  /* normalised so adding or dropping the fifth does not change how loud the
+     drone is — only how full it sounds */
+  const sum = voices.reduce((a, v) => a + v.gain, 0);
+  const o = voices.map(v => {
+    const os = ctx.createOscillator();
+    os.setPeriodicWave(wave);
+    os.frequency.value = mtof(v.midi);
+    os.detune.value = v.detune;
+    const og = ctx.createGain(); og.gain.value = v.gain / sum;
+    os.connect(og); og.connect(lpf); os.start(); return os;
+  });
+  g.gain.setTargetAtTime(0.045 + 0.125 * (S.settings.droneVol != null ? S.settings.droneVol : 0.45), ctx.currentTime, .4);
+  drone = {o, g};
+}
+
+/* ============================ the curriculum ============================
+   The unit of training is a PAIR of chords, not a progression. You stay on
+   one pair until you can hear it anywhere: first in one fixed frame, then
+   in changing frames, then in changing keys. Then the next pair begins. */
+const PAIRS = [
+  {a:'V', b:'IV', hint:'The two you will meet most. V pulls — it leans back toward home and wants to resolve. IV lifts — it steps away and is content standing there. If it aches to go home, it is V.'},
+  {a:'V', b:'vi', hint:'Both leave home. V stays bright and pulls hard. vi is minor — the light drops, and it settles rather than pulls.'},
+  {a:'IV', b:'vi', hint:'IV is major and opens outward. vi is minor and turns inward. Their roots are only a step apart, so judge the colour, not the distance.'},
+  {a:'IV', b:'ii', hint:'These share two of their three notes, so the top of the chord barely changes — the bass is the tell. ii sits a step below IV, and it is minor.'},
+  {a:'vi', b:'iii', hint:'The two common minor chords. vi feels like home in shadow. iii floats higher and never quite lands anywhere.'},
+  {a:'V', b:'ii', hint:'Both are chords of motion, but they point at different things: V pulls to home, ii pulls to V.'},
+  {a:'ii', b:'iii', hint:'Two minor chords a step apart. ii leans toward V and feels purposeful; iii sits above home and feels suspended.'},
+  {a:'V', b:'V7', hint:'The same chord with one note added. V⁷ has a grain in it — a restlessness that makes going home feel compulsory rather than optional.'},
+  {a:'IV', b:'iv', hint:'Same root, different world. iv is borrowed from the parallel minor and darkens the whole bar. Once you can hear it, you never miss it again.'},
+  {a:'ii', b:'II', hint:'ii is the diatonic minor. II is that same chord turned major, which stops it belonging to the key and makes it point hard at V.'},
+  {a:'V', b:'bVII', hint:'♭VII sits a whole step below home and is borrowed from the minor key — it drops away rather than pulling. V sits a fifth above and belongs.'},
+  {a:'vi', b:'VI', hint:'VI is vi turned major. It stops being home’s shadow and starts pointing at ii.'},
+  {a:'IV', b:'ii7', hint:'ii⁷ is IV with an extra note underneath. The top of the chord is nearly identical; the bass and the weight are not.'},
+  {a:'V', b:'viio', hint:'vii° is V with its root taken away — all of the tension, none of the foundation. It feels unsupported.'},
+  {a:'iii', b:'III', hint:'III is iii turned major, which turns a vague, floating chord into one that points straight at vi.'}
+];
+
+/* Frames the pair chord gets dropped into. A frame is only used for a pair
+   if it contains no chord built on the same root as either pair member —
+   otherwise "which one has the V" would have two answers. */
+const CONTEXTS = [
+  ['I','?','I'],
+  ['I','?','vi','I'],
+  ['I','vi','?','I'],
+  ['I','?','V','I'],
+  ['I','V','?','I'],
+  ['I','?','ii','I'],
+  ['I','ii','?','I'],
+  ['I','iii','?','I'],
+  ['I','?','iii','I'],
+  ['I','IV','?','I'],
+  ['I','?','IV','I'],
+  ['vi','?','I','V'],
+  ['vi','I','?','I'],
+  ['I','?','I','vi'],
+  ['I','V','vi','?','I'],
+  ['I','vi','?','V','I'],
+  ['I','?','vi','ii','I'],
+  ['vi','IV','?','I'],
+  ['I','iii','vi','?','I'],
+  ['I','?','iii','IV','I'],
+  ['I','ii','V','?','I'],
+  ['I','?','V','vi','I'],
+  ['I','IV','?','IV','I'],
+  ['I','?','ii','V','I']
+];
+const STAGES = [
+  {n:'One frame, one key', d:'The same progression every time, in C. Learn the sound of the chord in one place first.'},
+  {n:'Changing frames', d:'The chord moves around — different neighbours, different position, still in C.'},
+  {n:'Changing keys', d:'New frame and a new key each time. This is where it becomes a chord you can hear anywhere.'}
+];
+const DEG = {0:'1st',2:'2nd',3:'♭3rd',4:'3rd',5:'4th',7:'5th',8:'♭6th',9:'6th',10:'♭7th',11:'7th'};
+
+function rootOf(n){ return CH[n][0]; }
+function contextsFor(P){
+  const bad = [rootOf(P.a), rootOf(P.b)];
+  return CONTEXTS.filter(c => c.every(x => x === '?' || !bad.includes(rootOf(x))))
+                 .sort((x, y) => x.length - y.length);
+}
+
+/* ============================ state ============================ */
+const SKEY = 'relative-ear-pairs-v1';
+const DEF = {
+  cur:0, pairs:{}, tally:{trials:0, correct:0, streak:0}, sing:{notes:0, tune:0, lines:0, clean:0},
+  settings:{key:'auto', tempo:88, pre:false, drone:false, frets:true, seen:false, singHome:true, singTol:'standard', droneVol:0.45, autoKey:false}
+};
+let S = load();
+Shared.adopt(S.settings);   /* key, tempo, tolerance, drone level: player-level, not tool-level */
+function load(){
+  try{
+    const raw = JSON.parse(localStorage.getItem(SKEY));
+    if(raw && raw.settings) return Object.assign({}, JSON.parse(JSON.stringify(DEF)), raw, {
+      settings:Object.assign({}, DEF.settings, raw.settings),
+      tally:Object.assign({}, DEF.tally, raw.tally || {}),
+      sing:Object.assign({}, DEF.sing, raw.sing || {}),
+      pairs:raw.pairs || {}
+    });
+  }catch(e){}
+  return JSON.parse(JSON.stringify(DEF));
+}
+function save(){ try{ localStorage.setItem(SKEY, JSON.stringify(S)); }catch(e){} }
+function pk(i){ return PAIRS[i].a + '|' + PAIRS[i].b; }
+function rec(i){
+  const k = pk(i);
+  if(!S.pairs[k]) S.pairs[k] = {stage:1, recent:[], trials:0, correct:0, done:false};
+  return S.pairs[k];
+}
+const NEED = {1:[8, 6], 2:[10, 8], 3:[10, 8]};
+
+/* ============================ trial ============================ */
+let trial = null, bufs = new Map();
+const chordDur = () => 2 * 60 / S.settings.tempo;
+function keyFor(stage, review){
+  /* Stage 3 is "the same chord in any key", so it may roam — but only if you
+     asked it to. Otherwise everything stays in the shared key. */
+  if(S.settings.autoKey && (stage === 3 || review)) return KEYS[Math.floor(Math.random() * KEYS.length)];
+  const k = KEYS.find(k => k.name === S.settings.key);
+  return k || KEYS[0];
+}
+function choosePair(){
+  const grads = PAIRS.map((p, i) => i).filter(i => rec(i).done);
+  const cur = rec(S.cur);
+  if(cur.done) return {pi:grads.length ? grads[Math.floor(Math.random() * grads.length)] : S.cur, stage:3, review:true};
+  if(grads.length && cur.trials > 3 && Math.random() < 0.15)
+    return {pi:grads[Math.floor(Math.random() * grads.length)], stage:3, review:true};
+  return {pi:S.cur, stage:cur.stage, review:false};
+}
+function newTrial(){
+  const sel = choosePair();
+  const P = PAIRS[sel.pi];
+  const list = contextsFor(P);
+  const cx = sel.stage === 1 ? list[0] : list[Math.floor(Math.random() * list.length)];
+  const key = keyFor(sel.stage, sel.review);
+  const order = Math.random() < 0.5 ? [P.a, P.b] : [P.b, P.a];
+  const sides = order.map(c => ({chord:c, nums:cx.map(x => x === '?' ? c : x)}));
+  const askChord = Math.random() < 0.5 ? P.a : P.b;
+  trial = {
+    pi:sel.pi, P, stage:sel.stage, review:sel.review, cx, key, sides, askChord,
+    askSide: sides[0].chord === askChord ? 0 : 1,
+    slot: cx.indexOf('?'), plays:[0, 0], done:false, chosen:-1
+  };
+  bufs = new Map();
+  render();
+  prewarm();
+}
+function bufOf(nums){
+  const k = nums.join('-') + '|' + trial.key.pc + '|' + S.settings.tempo;
+  if(!bufs.has(k)) bufs.set(k, renderProg(nums, trial.key, chordDur()));
+  return bufs.get(k);
+}
+function homeBuf(short){
+  const k = 'home' + short + trial.key.pc;
+  if(!bufs.has(k)){
+    audio();
+    if(short){
+      const sr = ctx.sampleRate, n = Math.ceil(2.1 * sr);
+      const L = new Float32Array(n), R = new Float32Array(n);
+      strum(L, R, sr, 0, fretVoicing('I', trial.key, null), 2.0, mulberry32(hash('h' + trial.key.pc)), true, 0.6);
+      const b = finish(L, R, n); b._dur = 1.15; bufs.set(k, b);
+    }else bufs.set(k, renderPrimer(trial.key));
+  }
+  return bufs.get(k);
+}
+/* ---- chord tones -------------------------------------------------------
+   Just the 1st, 3rd and 5th of the chord, on their own, as a fast arpeggio.
+   Rooted in a fixed mid register (E3–D#4) so two chords can be compared
+   without register getting in the way, and left ringing so the three notes
+   stack back up into the chord you were listening for. */
+const LET = ['C','D','E','F','G','A','B'], LETPC = [0,2,4,5,7,9,11];
+const DEGOF = {0:'1',1:'♭2',2:'2',3:'♭3',4:'3',5:'4',6:'♭5',7:'5',8:'♯5',9:'6',10:'♭7',11:'7'};
+/* how many letter names an interval spans — a 4th is three letters up (G→C),
+   a 3rd is two (G→B). Assuming thirds throughout mis-spells sus chords. */
+const LSTEP = {0:0,1:1,2:1,3:2,4:2,5:3,6:4,7:4,8:4,9:5,10:6,11:6};
+/* `full` adds the 7th on a seventh chord. The A/B plates always use the plain
+   triad: a four-note arpeggio, or a label reading "♭3", would give away the
+   chord's quality before you have answered. */
+function toneIv(num, full){
+  const iv = QUAL[CH[num][1]].iv;
+  return full ? iv : iv.slice(0, 3);
+}
+function tonePitches(num, key, full){
+  const rootPc = (key.pc + CH[num][0]) % 12;
+  const root = 52 + (((rootPc - 52) % 12) + 12) % 12;        // E3..D♯4
+  return toneIv(num, full).map(i => root + i);
+}
+/* Spell each tone by letter-step from the root, so a D major chord is
+   D–F♯–A and never D–G♭–A. */
+function toneNames(num, key, full){
+  const tbl = (key.flats || num[0] === 'b') ? FLAT : SHARP;
+  const rootPc = (key.pc + CH[num][0]) % 12;
+  const rootName = tbl[rootPc];
+  const li = LET.indexOf(rootName[0]);
+  const n = toneIv(num, full).map((semis, step) => {
+    if(step === 0) return rootName;
+    const l = (li + LSTEP[semis]) % 7;
+    let d = ((rootPc + semis - LETPC[l]) % 12 + 12) % 12;
+    if(d > 6) d -= 12;
+    return LET[l] + (d > 0 ? '♯'.repeat(d) : '♭'.repeat(-d));
+  });
+  return n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1];
+}
+function toneLabel(num, full){ return toneIv(num, full).map(i => DEGOF[i]).join(' · '); }
+function renderTones(num, key, full){
+  audio();
+  const sr = ctx.sampleRate, n = Math.ceil(3.3 * sr);
+  const L = new Float32Array(n), R = new Float32Array(n);
+  const rnd = mulberry32(hash('tones' + num + key.pc + full));
+  tonePitches(num, key, full).forEach((m, i) => {
+    pluck(L, R, sr, 0.02 + i * 0.105, mtof(m), 2.8 - i * 0.1, 0.78 - i * 0.03, (i - 1) * 0.15, rnd, false);
+  });
+  const b = finish(L, R, n); b._dur = 1.55 + (full && toneIv(num, true).length > 3 ? 0.1 : 0);
+  return b;
+}
+function tonesBuf(num, full){
+  const k = 't' + num + '|' + trial.key.pc + '|' + (full ? 'f' : 't');
+  if(!bufs.has(k)) bufs.set(k, renderTones(num, trial.key, full));
+  return bufs.get(k);
+}
+function playTones(num, el, full){
+  arm(playSeq([{buf:tonesBuf(num, full)}]));
+  if(el) el.classList.add('playing');
+}
+
+function prewarm(){
+  if(!ctx || !trial) return;
+  setTimeout(() => { try{ bufOf(trial.sides[0].nums); bufOf(trial.sides[1].nums); }catch(e){} }, 40);
+}
+
+/* ============================ playback ============================ */
+let endTimer = null;
+function arm(sec){ clearTimeout(endTimer); endTimer = setTimeout(stopAll, sec * 1000 + 1000); Sing.muteFor(sec + 1.1); }
+function pre(){ return S.settings.pre ? [{buf:homeBuf(true), gap:0.3}] : []; }
+function playSide(i){
+  trial.plays[i]++;
+  arm(playSeq(pre().concat([{buf:bufOf(trial.sides[i].nums)}])));
+  const el = document.getElementById(i === 0 ? 'plateA' : 'plateB');
+  if(el) el.classList.add('playing');
+  paintCounts();
+}
+function playOrder(seq){
+  const items = pre();
+  seq.forEach((i, n) => items.push({buf:bufOf(trial.sides[i].nums), gap:n < seq.length - 1 ? 0.55 : 0}));
+  seq.forEach(i => trial.plays[i]++);
+  arm(playSeq(items));
+  paintCounts();
+}
+function playRef(chord){
+  arm(playSeq([{buf:bufOf(['I', chord])}]));
+  const el = document.querySelector('.ref[data-c="' + chord + '"]');
+  if(el) el.classList.add('playing');
+}
+function playHome(){ arm(playSeq([{buf:homeBuf(false)}])); }
+
+/* ============================ answering ============================ */
+function answer(side){
+  if(trial.done) return;
+  trial.done = true; trial.chosen = side;
+  const ok = side === trial.askSide;
+  const r = rec(trial.pi);
+  r.trials++; if(ok) r.correct++;
+  S.tally.trials++; if(ok) S.tally.correct++;
+  S.tally.streak = ok ? S.tally.streak + 1 : 0;
+
+  let moved = null;
+  if(!trial.review){
+    r.recent.push(ok ? 1 : 0);
+    const [win, need] = NEED[r.stage];
+    if(r.recent.length > win) r.recent.shift();
+    if(r.recent.length >= win && r.recent.reduce((a, b) => a + b, 0) >= need){
+      r.recent = [];
+      if(r.stage < 3){ r.stage++; moved = 'stage'; }
+      else{
+        r.done = true; moved = 'grad';
+        const next = PAIRS.map((p, i) => i).find(i => !rec(i).done);
+        if(next != null) S.cur = next;
+      }
+    }
+  }
+  save();
+  render();
+
+  const A = trial.sides[0], B = trial.sides[1];
+  const head = document.getElementById('rvHead'), body = document.getElementById('rvBody');
+  const askL = LABEL[trial.askChord], other = trial.sides[1 - trial.askSide].chord;
+  head.textContent = ok
+    ? 'Right — ' + 'AB'[trial.askSide] + ' had the ' + askL + '.'
+    : 'No — ' + 'AB'[trial.askSide] + ' had the ' + askL + ', not ' + 'AB'[side] + '.';
+  let msg = 'AB'[trial.askSide] + ' was ' + askL + ' — ' + spokenName(trial.askChord, trial.key) + '. ' +
+            'AB'[1 - trial.askSide] + ' was ' + LABEL[other] + ' — ' + spokenName(other, trial.key) + '. ' +
+            'Play them back to back once more before you move on — the gap between them is the thing you are learning.';
+  if(moved === 'stage') msg = 'That clears stage ' + (r.stage - 1) + '. ' + STAGES[r.stage - 1].d + ' ' + msg;
+  if(moved === 'grad') msg = 'You have got ' + LABEL[trial.P.a] + ' against ' + LABEL[trial.P.b] +
+    ' in every frame and every key — that pair is done, and it will come back now and then as review. Next pair is loaded. ' + msg;
+  body.textContent = msg;
+
+  const rows = document.getElementById('rvRows');
+  rows.innerHTML = '';
+  [A, B].forEach((sd, i) => {
+    const el = document.createElement('div');
+    el.className = 'rv-row' + (i === trial.askSide ? ' was' : '');
+    el.innerHTML =
+      '<span class="rid">' + 'AB'[i] + '</span>' +
+      '<span class="rbtns"><button class="hear" data-p="' + i + '" title="Play this progression">' +
+        '<svg viewBox="0 0 24 24"><path d="M7 4l14 8-14 8z"/></svg><span class="hl">play</span></button>' +
+        '<button class="hear tn" data-t="' + i + '" title="Hear ' + toneNames(sd.chord, trial.key, true) +
+        ' one at a time">' + toneLabel(sd.chord, true).replace(/ /g, '') + '</button>' +
+        '<button class="hear" data-g="' + i + '" title="Sing this bass line">' + Sing.MIC + '<span class="hl">sing</span></button></span>' +
+      chartHTML(sd.nums) +
+      '<span class="tick ' + (i === trial.askSide ? 'ok' : 'no') + '">' +
+        (i === trial.askSide ? 'the ' + askL : LABEL[sd.chord]) + '</span>';
+    rows.appendChild(el);
+  });
+  rows.querySelectorAll('.hear[data-p]').forEach(b => b.onclick = () => playSide(+b.dataset.p));
+  rows.querySelectorAll('.hear[data-t]').forEach(b =>
+    b.onclick = () => playTones(trial.sides[+b.dataset.t].chord, b, true));
+  rows.querySelectorAll('.hear[data-g]').forEach(b => b.onclick = () => openSing('review', 6 + (+b.dataset.g)));
+  document.getElementById('ask').hidden = true;
+  document.getElementById('reveal').hidden = false;
+  document.getElementById('nextBtn').focus();
+  if(Sing.isOpen()) openSing('review', trial.askSide);
+}
+
+/* ============================ rendering ============================ */
+function chartHTML(nums){
+  let h = '<div class="chart">', pos = null;
+  const show = S.settings.frets;
+  nums.forEach((n, i) => {
+    const v = show ? fretVoicing(n, trial.key, pos) : null;
+    if(v) pos = v.pos;
+    h += '<div class="cell' + (i === trial.slot ? ' hot' : ' dim') + '">' +
+         '<span class="rn">' + LABEL[n] + '</span>' +
+         '<span class="ltr">' + chordName(n, trial.key) + '</span>' +
+         (v ? '<span class="frt">' + fretStr(v) + '</span>' : '') + '</div>';
+  });
+  return h + '</div>';
+}
+function paintCounts(){
+  ['A', 'B'].forEach((L, i) => {
+    const n = trial.plays[i];
+    document.getElementById('cnt' + L).textContent = n === 0 ? 'not played yet' : n === 1 ? 'played once' : 'played ' + n + '×';
+  });
+}
+function render(){
+  const P = trial.P, r = rec(trial.pi);
+  document.getElementById('pairTitle').innerHTML = LABEL[P.a] + ' <i>vs</i> ' + LABEL[P.b];
+  document.getElementById('pairHint').textContent = P.hint;
+  const chip = document.getElementById('stageChip');
+  chip.textContent = trial.review ? 'Review · ' + LABEL[P.a] + ' vs ' + LABEL[P.b] : 'Stage ' + trial.stage + ' of 3 · ' + STAGES[trial.stage - 1].n;
+  chip.classList.toggle('rev', !!trial.review);
+
+  [['refA', 'refAt', P.a], ['refB', 'refBt', P.b]].forEach(([id, tid, c]) => {
+    const b = document.getElementById(id);
+    b.dataset.c = c;
+    b.innerHTML = '<b>I → ' + LABEL[c] + '</b> ' + spokenName(c, trial.key);
+    b.onclick = () => playRef(c);
+    const t = document.getElementById(tid);
+    t.textContent = toneLabel(c, true);
+    t.title = 'Hear ' + toneNames(c, trial.key, true) + ' one at a time';
+    t.onclick = () => playTones(c, t, true);
+  });
+  document.querySelectorAll('.ptones').forEach(b =>
+    b.title = 'Hear the root, third and fifth of the chord that differs, one at a time');
+
+  document.getElementById('askQ').textContent = 'Which one has the ' + LABEL[trial.askChord] + ' chord?';
+  const oth = trial.sides[1 - trial.askSide].chord;
+  document.getElementById('askSub').textContent =
+    'In ' + trial.key.name + ' major the ' + LABEL[trial.askChord] + ' chord is ' + spokenName(trial.askChord, trial.key) +
+    ', the chord rooted on the ' + DEG[rootOf(trial.askChord)] + ' degree. The other option is the ' +
+    LABEL[oth] + ' chord, ' + spokenName(oth, trial.key) + '.';
+  document.getElementById('keyLine').textContent = trial.key.name + ' major';
+  document.getElementById('keyKind').textContent = trial.stage === 3 || trial.review ? 'changing' : 'fixed';
+  paintCounts();
+
+  const st = document.getElementById('stages');
+  st.innerHTML = '';
+  STAGES.forEach((s, i) => {
+    const d = document.createElement('div');
+    const n = i + 1;
+    d.className = 'stg' + (r.done || n < r.stage ? ' done' : n === r.stage ? ' cur' : '');
+    d.innerHTML = '<span class="dot"></span><span><b>' + s.n + '</b></span>';
+    st.appendChild(d);
+  });
+  const [win, need] = NEED[r.stage];
+  const m = document.getElementById('meter');
+  m.innerHTML = '';
+  for(let i = 0; i < win; i++){
+    const s = document.createElement('i');
+    if(i < r.recent.length) s.className = r.recent[i] ? 'hit' : 'miss';
+    m.appendChild(s);
+  }
+  const got = r.recent.reduce((a, b) => a + b, 0);
+  document.getElementById('meterNote').textContent = r.done
+    ? 'Finished. This pair now returns as review.'
+    : got + ' of ' + r.recent.length + ' — ' + need + ' of ' + win + ' moves you on.';
+
+  const cu = document.getElementById('curric');
+  cu.innerHTML = '';
+  PAIRS.forEach((p, i) => {
+    const q = rec(i);
+    const b = document.createElement('button');
+    b.className = 'cu' + (i === S.cur ? ' on' : '') + (q.done ? ' gr' : '');
+    b.innerHTML = '<span class="mk">' + (q.done ? '✓' : String(i + 1).padStart(2, '0')) + '</span>' +
+                  '<span class="pn">' + LABEL[p.a] + ' · ' + LABEL[p.b] + '</span>' +
+                  '<span class="st">' + (q.done ? 'done' : q.trials ? 'st ' + q.stage : '—') + '</span>';
+    b.onclick = () => { S.cur = i; save(); nextTrial(true); };
+    cu.appendChild(b);
+  });
+  document.getElementById('pairSel').value = String(S.cur);
+  document.getElementById('stCorrect').textContent = S.tally.correct + ' / ' + S.tally.trials;
+  document.getElementById('stStreak').textContent = S.tally.streak;
+  paintSingTally();
+  document.getElementById('howto').hidden = !!S.settings.seen;
+}
+
+/* ============================ wiring ============================ */
+const psel = document.getElementById('pairSel');
+PAIRS.forEach((p, i) => {
+  const o = document.createElement('option');
+  o.value = String(i); o.textContent = String(i + 1).padStart(2, '0') + ' · ' + LABEL[p.a] + ' vs ' + LABEL[p.b];
+  psel.appendChild(o);
+});
+psel.onchange = () => { S.cur = +psel.value; save(); nextTrial(true); };
+
+const ks = document.getElementById('keySel');
+KEYS.map(k => [k.name, k.name + ' major'])
+  .forEach(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; ks.appendChild(o); });
+ks.value = S.settings.key;
+ks.onchange = () => { S.settings.key = ks.value; save(); nextTrial(true); };
+
+const tempo = document.getElementById('tempo');
+tempo.value = S.settings.tempo;
+tempo.oninput = () => { S.settings.tempo = +tempo.value; bufs = new Map(); save(); };
+
+function sw(id, get, set){
+  const b = document.getElementById(id);
+  const paint = () => b.setAttribute('aria-checked', get() ? 'true' : 'false');
+  b.onclick = () => { set(!get()); paint(); save(); };
+  paint();
+}
+sw('swPre', () => S.settings.pre, v => S.settings.pre = v);
+sw('swDrone', () => S.settings.drone, v => { S.settings.drone = v; if(!Sing.listening()) setDrone(v, trial.key); });
+sw('swHome', () => S.settings.singHome, v => { S.settings.singHome = v; if(Sing.kind() === 'into') openSing('into'); });
+const tolSel = document.getElementById('tolSel');
+tolSel.value = S.settings.singTol;
+tolSel.onchange = () => { S.settings.singTol = tolSel.value; save(); };
+sw('swAuto',  () => S.settings.autoKey, v => { S.settings.autoKey = v; save(); nextTrial(true); });
+sw('swFrets', () => S.settings.frets, v => { S.settings.frets = v; if(trial.done) render(); });
+
+document.querySelectorAll('.pmain').forEach(b => b.onclick = () => playSide(+b.dataset.s));
+document.querySelectorAll('.ptones').forEach(b =>
+  b.onclick = () => playTones(trial.sides[+b.dataset.s].chord, b, false));
+document.getElementById('abBtn').onclick = () => playOrder([0, 1]);
+document.getElementById('baBtn').onclick = () => playOrder([1, 0]);
+document.getElementById('loopBtn').onclick = () => playOrder([0, 1, 0, 1]);
+document.getElementById('stopBtn').onclick = stopAll;
+document.getElementById('refHome').onclick = playHome;
+document.getElementById('rvAgain').onclick = () => playOrder([0, 1]);
+document.getElementById('nextBtn').onclick = () => nextTrial();
+document.querySelectorAll('.ans').forEach(b => b.onclick = () => answer(+b.dataset.s));
+document.getElementById('moA').onclick = () => playSide(0);
+document.getElementById('moB').onclick = () => playSide(1);
+document.getElementById('moAB').onclick = () => playOrder([0, 1]);
+document.getElementById('moHome').onclick = playHome;
+document.getElementById('howtoClose').onclick = () => { S.settings.seen = true; save(); document.getElementById('howto').hidden = true; };
+document.getElementById('helpBtn').onclick = () => {
+  const h = document.getElementById('howto');
+  h.hidden = !h.hidden; S.settings.seen = h.hidden; save();
+};
+/* An artifact runs in a sandboxed iframe, where the browser refuses
+   window.confirm() — so the confirmation lives in the page itself. */
+const rBtn = document.getElementById('resetBtn'), rCfm = document.getElementById('resetCfm'),
+      rMsg = document.getElementById('cleared');
+let clearTimer = null;
+function showCfm(on){ rCfm.hidden = !on; rBtn.hidden = on; }
+rBtn.onclick = () => { rMsg.hidden = true; showCfm(true); };
+document.getElementById('resetNo').onclick = () => showCfm(false);
+document.getElementById('resetYes').onclick = () => {
+  try{ localStorage.removeItem(SKEY); }catch(e){}
+  S = JSON.parse(JSON.stringify(DEF));
+  save(); stopAll(); setDrone(false);
+  vCache.clear(); bufs = new Map();
+  ks.value = S.settings.key; tempo.value = S.settings.tempo;
+  document.getElementById('swPre').setAttribute('aria-checked', 'false');
+  document.getElementById('swDrone').setAttribute('aria-checked', 'false');
+  document.getElementById('swFrets').setAttribute('aria-checked', 'true');
+  document.getElementById('swHome').setAttribute('aria-checked', 'true');
+  tolSel.value = S.settings.singTol;
+  showCfm(false);
+  nextTrial(true);
+  rMsg.hidden = false;
+  clearTimeout(clearTimer);
+  clearTimer = setTimeout(() => { rMsg.hidden = true; }, 6000);
+  window.scrollTo({top:0, behavior:'smooth'});
+};
+function nextTrial(silent){
+  stopAll();
+  document.getElementById('reveal').hidden = true;
+  document.getElementById('ask').hidden = false;
+  const prev = trial && trial.key;
+  newTrial();
+  if(S.settings.drone && !Sing.listening() && (!prev || prev.pc !== trial.key.pc)) setDrone(true, trial.key);
+  if(Sing.isOpen()) openSing('into');
+  if(ctx && !silent) setTimeout(() => playOrder([0, 1]), 120);
+}
+document.addEventListener('keydown', e => {
+  if(e.target.matches('select, input')) return;
+  const k = e.key.toLowerCase();
+  if(k === 'a'){ playSide(0); }
+  else if(k === 'b'){ playSide(1); }
+  else if(k === ' '){ e.preventDefault(); playOrder([0, 1]); }
+  else if(k === 'h'){ playHome(); }
+  else if(k === 'd'){ (Sing.isOpen() && Sing.kind() === 'drone') ? Sing.close() : openSing('drone'); }
+  else if(k === 's'){ Sing.isOpen() ? Sing.close() : openSing(); }
+  else if(k === 'escape'){ stopAll(); }
+  else if(k === 'z'){ playTones(trial.sides[0].chord, document.querySelector('.ptones[data-s="0"]'), false); }
+  else if(k === 'x'){ playTones(trial.sides[1].chord, document.querySelector('.ptones[data-s="1"]'), false); }
+  else if(k === '1' && !trial.done){ answer(0); }
+  else if(k === '2' && !trial.done){ answer(1); }
+  else if(k === 'enter' && trial.done){ e.preventDefault(); nextTrial(); }
+});
+function unlock(){
+  audio();
+  if(ctx.state === 'suspended') ctx.resume();
+  prewarm();
+  window.removeEventListener('pointerdown', unlock);
+  window.removeEventListener('touchstart', unlock);
+}
+window.addEventListener('pointerdown', unlock);
+window.addEventListener('touchstart', unlock);
+
+/* ============================ sing it back ============================
+   The pitch engine from Nail the Pitch, pointed at the chords. Before you
+   answer you sing the root of the chord that changes, and are told only
+   whether you hit it — relating that note to home is still your job. After
+   you answer, each bass line and each chord's tones come back with their
+   degrees showing. */
+const HOSTED = 'https://kushawng.github.io/ear-training/relative-ear/';
+const DEGK = ['1','♭2','2','♭3','3','4','♯4','5','♭6','6','♭7','7'];
+const inReach = (pc, lo) => lo + (((pc - lo) % 12) + 12) % 12;
+
+/* Where two chords share a root, the root can't tell them apart — the
+   third can. V against V⁷ shares both, so there you anchor on the roots. */
+function tellOf(P){
+  if(CH[P.a][0] !== CH[P.b][0]) return 'root';
+  return QUAL[CH[P.a][1]].iv[1] !== QUAL[CH[P.b][1]].iv[1] ? 'third' : 'same';
+}
+function rootsSet(){
+  const k = trial.key, tell = tellOf(trial.P), out = [];
+  if(S.settings.singHome) out.push({pc:k.pc, midi:inReach(k.pc, 55), label:'1', cap:'home'});
+  trial.sides.forEach((sd, i) => {
+    const iv = tell === 'third' ? QUAL[CH[sd.chord][1]].iv[1] : 0;
+    const pc = (k.pc + CH[sd.chord][0] + iv) % 12;
+    out.push({pc, midi:inReach(pc, 48), label:'AB'[i], cap:tell === 'third' ? 'its 3rd' : 'its root', side:i});
+  });
+  const home = S.settings.singHome ? 'Sing home, then ' : 'Sing ';
+  const sub = tell === 'third'
+    ? 'Both chords here stand on the same root, so the difference lives in the middle of the chord. ' + home + 'the third of the chord that changes — in A, then in B.'
+    : tell === 'same'
+    ? 'These two share a root and a third — the ' + LABEL[trial.P.b] + ' only adds a note on top. ' + home + 'the root of the chord that changes in A and in B to anchor yourself, then listen for the extra note.'
+    : home + 'the root of the chord that changes — in A, then in B. The root is usually the lowest note you hear.';
+  return {name:'Roots', targets:out,
+    sub:sub + ' Any octave; hold each note until it locks. Play A and B as often as you need — listening pauses while the guitar plays.',
+    done:'Now: which one has the ' + LABEL[trial.askChord] + '? Measure each note you sang against home.'};
+}
+function bassSet(i){
+  const sd = trial.sides[i], k = trial.key;
+  return {name:'AB'[i] + ' · bass line',
+    targets:sd.nums.map(n => {
+      const [semi, q, inv] = CH[n];
+      const rel = (semi + QUAL[q].iv[inv]) % 12, pc = (k.pc + rel) % 12;
+      return {pc, midi:inReach(pc, 48), label:DEGK[rel], cap:LABEL[n]};
+    }),
+    sub:'The bass line of ' + 'AB'[i] + ', each note showing its degree. Sing it slowly: the bass moving under the chords is the plainest picture of what each chord is doing.'};
+}
+function tonesSet(i){
+  const c = trial.sides[i].chord, k = trial.key, semi = CH[c][0];
+  const names = ['root', '3rd', '5th', '7th'];
+  return {name:LABEL[c] + ' · ' + toneLabel(c, true).replace(/ · /g, ' '),
+    targets:toneIv(c, true).map((x, j) => {
+      const rel = (semi + x) % 12, pc = (k.pc + rel) % 12;
+      return {pc, midi:inReach(pc, 52), label:DEGK[rel], cap:names[j]};
+    }),
+    sub:'The ' + LABEL[c] + ' pulled apart — ' + toneNames(c, k, true) + '. Sing up from its root; the numbers are degrees of the key, so you are singing the chord against home.'};
+}
+/* The three notes a chord is built from, each tagged with its degree in the
+   key and its job in the chord. Used wherever a slot should accept any tone
+   of the chord rather than one named note. */
+function chordPcs(c, k){
+  const semi = CH[c][0], names = ['root', '3rd', '5th', '7th'];
+  return toneIv(c, true).map((x, j) => {
+    const rel = (semi + x) % 12, pc = (k.pc + rel) % 12;
+    return {pc, label:DEGK[rel], name:names[j], midi:inReach(pc, 52)};
+  });
+}
+function chordSlot(c, k, extra){
+  const pcs = chordPcs(c, k);
+  return Object.assign({pcs, midi:pcs[0].midi, hintMidis:pcs.map(p => p.midi),
+                        hintLabel:'Play the chord'}, extra);
+}
+const homeSlot = k => ({pc:k.pc, midi:inReach(k.pc, 55), label:'1', cap:'home'});
+
+/* ---- sing INTO the chord: any note that belongs to it counts ----
+   You are told only that you are inside the chord, never which tone you
+   found — naming it would hand you the chord's quality before you answer. */
+function intoSet(){
+  const k = trial.key, tell = tellOf(trial.P), out = [];
+  if(S.settings.singHome) out.push(homeSlot(k));
+  trial.sides.forEach((sd, i) => out.push(chordSlot(sd.chord, k,
+    {label:'AB'[i], cap:'any note in it', side:i})));
+  const shared = tell !== 'root'
+    ? ' These two share a root, so landing on the root will not separate them — hunt for the middle note, the one that sets the colour.'
+    : '';
+  return {name:'Into the chord', targets:out,
+    sub:(S.settings.singHome ? 'Sing home first, then find any note living inside the chord that changes — in A, then in B. ' :
+        'Find any note living inside the chord that changes — in A, then in B. ')
+      + 'Root, third or fifth all count. You are told only that you are in it, not which one you found.' + shared
+      + ' Any octave; hold the note until it locks.',
+    done:'Now: which one has the ' + LABEL[trial.askChord] + '? You have just had your voice inside both chords.'};
+}
+/* ---- find all three, in any order, without being told which ---- */
+function findAllSet(i){
+  const c = trial.sides[i].chord, k = trial.key;
+  const n = chordPcs(c, k).length;            /* four on a seventh chord */
+  return {name:'AB'[i] + ' · find all ' + n,
+    targets:Array.from({length:n}, (_, j) => chordSlot(c, k,
+      {label:'?', cap:j === 0 ? 'any tone' : 'a different one'})),
+    sub:(n === 4 ? 'Four' : 'Three') + ' notes live in this chord. Find all of them — a different one each time, in any order. ' +
+        'Once a tone is taken it stops counting, so the second and third get harder. ' +
+        'This is the drill that turns a chord from one sound into three notes you can pick out.'};
+}
+/* ---- the third on its own: the note that decides major from minor ---- */
+function thirdSet(i){
+  const c = trial.sides[i].chord, k = trial.key;
+  const iv = QUAL[CH[c][1]].iv[1], rel = (CH[c][0] + iv) % 12, pc = (k.pc + rel) % 12;
+  const minor = iv === 3;
+  return {name:'AB'[i] + ' · the 3rd',
+    targets:(S.settings.singHome ? [homeSlot(k)] : []).concat([
+      {pc, midi:inReach(pc, 52), label:DEGK[rel], cap:'the 3rd',
+       hintLabel:'Play me the 3rd'}]),
+    sub:'The third is the one note that decides whether a chord is major or minor — the root and the fifth are the same either way. ' +
+        'This one is ' + (minor ? 'minor: a step and a half above the root, and the light goes out of the chord.' :
+                                  'major: two whole steps above the root, and the chord sounds open.') +
+        ' Sing it until you can find it without the chord playing.'};
+}
+/* ---- singing over a tonic drone ----------------------------------------
+   With the tonic droning underneath, a chord tone stops being "the third of
+   IV" and becomes the 6th degree of the key, with the particular colour the
+   6th has. That is the whole lesson of this tool said in one sound: the same
+   note has a different job depending on the chord it sits in, and the drone
+   is what makes the job audible. Numbers are shown — this is internalising,
+   not guessing — and the hold is long so you have to sit in the rub. */
+function droneToneSet(i){
+  const c = trial.sides[i].chord, k = trial.key;
+  return {name:'AB'[i] + ' · its tones',
+    targets:chordPcs(c, k).map(p => ({pc:p.pc, midi:p.midi, label:p.label, cap:p.name})),
+    sub:'The tones of this chord, each held against the tonic drone. The number on the slot is the degree of the ' +
+        'key, not of the chord — so you hear the chord’s own third arrive as whatever degree it really is. ' +
+        'That mismatch is the thing worth feeling: it is why the same chord shape sounds different in a different place.'};
+}
+function droneScaleSet(){
+  const k = trial.key, MAJS = [0, 2, 4, 5, 7, 9, 11];
+  return {name:'The scale',
+    targets:MAJS.map(rel => ({pc:(k.pc + rel) % 12, midi:inReach((k.pc + rel) % 12, 52), label:DEGK[rel], cap:''})),
+    sub:'The plain scale over the drone, one degree at a time. Do this for a minute before anything else and the ' +
+        'chords afterwards stop being shapes and start being places. Hold each degree until you can feel whether it ' +
+        'wants to move or wants to stay.',
+    done:'The ones you could not sit still on are the ones to come back to.'};
+}
+function openSingDrone(){
+  /* the tonic sounds as soon as the panel opens — you want to be hearing
+     home before you sing anything, and before the microphone is even on */
+  setDrone(true, trial.key);
+  Sing.open({
+    kind:'drone', title:'Sing over the drone', tonicPc:trial.key.pc,
+    reveal:true, drone:true, lockMs:1200, gate:0.010, onWord:'Held — feel it',
+    sets:[droneScaleSet(), droneToneSet(0), droneToneSet(1)]
+  });
+}
+function openSing(mode, side){
+  if(mode === 'drone') return openSingDrone();
+  mode = mode || (trial.done ? 'review' : 'into');
+  if(mode === 'into' || mode === 'roots'){
+    Sing.open({kind:'into', title:'Sing into the chord', tonicPc:trial.key.pc, reveal:false,
+      onWord:'That’s in it', set:mode === 'roots' ? 1 : 0,
+      sets:[intoSet(), rootsSet()]});
+  } else {
+    const s = side == null ? trial.askSide : side;
+    Sing.open({kind:'review', title:'Sing what you heard', tonicPc:trial.key.pc, reveal:true,
+      distinct:true, set:s,
+      sets:[tonesSet(0), tonesSet(1), findAllSet(0), findAllSet(1),
+            thirdSet(0), thirdSet(1), bassSet(0), bassSet(1)]});
+  }
+}
+/* One note, or a set of them rolled out as an arpeggio when the slot will
+   accept any tone of the chord. */
+function playNoteMidi(midi){
+  audio();
+  if(ctx.state === 'suspended') ctx.resume();
+  const list = Array.isArray(midi) ? midi : [midi];
+  const step = 0.42, dur = list.length > 1 ? step * list.length + 1.5 : 1.5;
+  const sr = ctx.sampleRate, n = Math.ceil((dur + 1) * sr);
+  const L = new Float32Array(n), R = new Float32Array(n);
+  list.forEach((m, i) => pluck(L, R, sr, 0.01 + i * step, mtof(m),
+    dur - i * step, 0.85, (i - (list.length - 1) / 2) * 0.12,
+    mulberry32(hash('hint' + m)), false));
+  const b = finish(L, R, n);
+  stopAll();
+  const s = ctx.createBufferSource(); s.buffer = b; s.connect(bodyIn); s.start(); live.push(s);
+  return dur;
+}
+function paintSingTally(){
+  document.getElementById('sgNotes').textContent = S.sing.tune + ' / ' + S.sing.notes;
+  document.getElementById('sgLines').textContent = S.sing.clean + ' / ' + S.sing.lines;
+}
+Sing.init({
+  mount:'sing', name:'Relative Ear', hosted:HOSTED,
+  ctx:() => ctx, audio:() => audio(),
+  tol:() => S.settings.singTol,
+  playNote:playNoteMidi,
+  onListen:on => {
+    /* a drone mode keeps the tonic sounding; every other mode silences it so
+       the microphone only ever hears the voice */
+    if(on) Sing.wantsDrone() ? setDrone(true, trial.key) : (drone && setDrone(false));
+    else if(S.settings.drone && trial) setDrone(true, trial.key); else setDrone(false);
+  },
+  onMic:on => { document.getElementById('singBtn').classList.toggle('sing-on', on); document.getElementById('moSing').classList.toggle('pri', on); },
+  onFocus:t => {
+    ['plateA', 'plateB'].forEach((id, i) => document.getElementById(id).classList.toggle('singing', !!t && t.side === i));
+  },
+  onClose:() => { document.getElementById('singBtn').classList.remove('sing-on'); document.getElementById('moSing').classList.remove('pri'); S.settings.drone ? setDrone(true, trial.key) : setDrone(false); },
+  onResult:r => {
+    S.sing.notes += r.n; S.sing.tune += r.ok; S.sing.lines++;
+    if(r.ok === r.n) S.sing.clean++;
+    save(); paintSingTally();
+  }
+});
+(function(){
+  const dv = document.getElementById('droneVol');
+  dv.value = S.settings.droneVol;
+  dv.addEventListener('input', () => {
+    S.settings.droneVol = +dv.value; save();
+    if(drone) setDrone(true, trial.key);          /* re-voice at the new level */
+  });
+  sw('swFifth', () => S.settings.droneFifth !== false, v => {
+    S.settings.droneFifth = v;
+    if(drone) setDrone(true, trial.key);        /* re-voice at once */
+  });
+  document.getElementById('droneBtn').onclick = () =>
+    (Sing.isOpen() && Sing.kind() === 'drone') ? Sing.close() : openSing('drone');
+})();
+document.getElementById('singBtn').onclick = () => openSing('into');
+document.getElementById('rvSing').onclick = () => openSing('review', trial.askSide);
+document.getElementById('moSing').onclick = () => { Sing.isOpen() ? Sing.close() : openSing(); };
+
+newTrial();
+</script>
+</body>
+</html>

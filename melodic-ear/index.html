@@ -1,0 +1,1580 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Melodic Ear</title>
+<meta name="description" content="Hear a chord progression, then a short phrase over it. Sing it back, then name the notes by scale degree.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Melodic Ear">
+<meta name="theme-color" content="#EDECE8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16181A" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+</head>
+<body>
+<style>
+:root{
+  --bg:#EDECE8; --surface:#F7F6F3; --surface-2:#E4E3DE; --line:#D2D1CB; --line-strong:#B6B5AE;
+  --ink:#1B1D1E; --ink-2:#4A4E51; --muted:#71767A;
+  --brass:#8A5E10; --brass-soft:#C8952F; --brass-wash:rgba(200,149,47,.16);
+  --steel:#31677E; --steel-wash:rgba(49,103,126,.13);
+  --ok:#2F6E36; --ok-wash:rgba(47,110,54,.14);
+  --bad:#9E382C; --bad-wash:rgba(158,56,44,.12);
+  --on-brass:#FBFAF7;
+  --shadow:0 1px 2px rgba(20,22,24,.08),0 8px 24px -16px rgba(20,22,24,.22);
+  --serif:"Newsreader",Georgia,"Times New Roman",serif;
+  --sans:"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#16181A; --surface:#1E2124; --surface-2:#252A2D; --line:#2E3236; --line-strong:#3D4347;
+    --ink:#E4E3DE; --ink-2:#BFC2C2; --muted:#8C9096;
+    --brass:#D8A63C; --brass-soft:#C8952F; --brass-wash:rgba(216,166,60,.14);
+    --steel:#7FB0C6; --steel-wash:rgba(127,176,198,.12);
+    --ok:#7CB377; --ok-wash:rgba(124,179,119,.13);
+    --bad:#D4685C; --bad-wash:rgba(212,104,92,.12);
+    --on-brass:#16181A;
+    --shadow:0 1px 0 rgba(255,255,255,.03),0 14px 30px -20px rgba(0,0,0,.8);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#16181A; --surface:#1E2124; --surface-2:#252A2D; --line:#2E3236; --line-strong:#3D4347;
+  --ink:#E4E3DE; --ink-2:#BFC2C2; --muted:#8C9096;
+  --brass:#D8A63C; --brass-soft:#C8952F; --brass-wash:rgba(216,166,60,.14);
+  --steel:#7FB0C6; --steel-wash:rgba(127,176,198,.12);
+  --ok:#7CB377; --ok-wash:rgba(124,179,119,.13);
+  --bad:#D4685C; --bad-wash:rgba(212,104,92,.12);
+  --on-brass:#16181A;
+  --shadow:0 1px 0 rgba(255,255,255,.03),0 14px 30px -20px rgba(0,0,0,.8);
+}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.5;
+  -webkit-font-smoothing:antialiased;padding:0 0 48px}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:disabled{cursor:default;opacity:.4}
+:focus-visible{outline:2px solid var(--brass);outline-offset:2px;border-radius:3px}
+.eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+[hidden]{display:none!important}
+
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+header.top{border-bottom:1px solid var(--line);margin-bottom:24px}
+.top-in{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:22px 0 14px}
+.brand{display:flex;align-items:baseline;gap:12px}
+.brand h1{font-family:var(--serif);font-size:27px;font-weight:600;letter-spacing:-.01em;margin:0}
+.brand .tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.top-right{display:flex;align-items:center;gap:8px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 272px;gap:30px;align-items:start}
+@media (max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}}
+
+.ghost{font-family:var(--mono);font-size:11px;letter-spacing:.07em;text-transform:uppercase;
+  padding:8px 13px;border:1px solid var(--line-strong);border-radius:3px;color:var(--ink-2);
+  transition:border-color .16s,color .16s,background .16s}
+.ghost:hover:not(:disabled){border-color:var(--brass);color:var(--brass);background:var(--brass-wash)}
+.ghost.playing{border-color:var(--steel);color:var(--steel);background:var(--steel-wash)}
+.solid{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;
+  padding:10px 18px;border-radius:3px;background:var(--brass);color:var(--on-brass);border:1px solid var(--brass);
+  transition:filter .16s}
+.solid:hover:not(:disabled){filter:brightness(1.12)}
+
+/* ---------- how it works ---------- */
+.howto{border:1px solid var(--line);border-left:3px solid var(--brass);border-radius:3px;
+  background:var(--surface);padding:15px 18px;margin-bottom:20px}
+.howto h3{margin:0 0 9px;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--muted);font-weight:500}
+.howto ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:7px;counter-reset:s}
+.howto li{counter-increment:s;display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;font-size:13.5px;
+  color:var(--ink-2);line-height:1.45}
+.howto li::before{content:counter(s);font-family:var(--mono);font-size:11px;color:var(--brass);padding-top:2px}
+.howto li b{color:var(--ink);font-weight:600}
+.howto .close{margin-top:12px;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--muted);padding:0}
+.howto .close:hover{color:var(--brass)}
+
+/* ---------- now training ---------- */
+.now{margin-bottom:18px}
+.now-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.now h2{font-family:var(--serif);font-size:34px;font-weight:500;margin:2px 0 0;line-height:1.1;letter-spacing:-.01em}
+.now h2 i{font-style:italic;font-size:20px;color:var(--muted);padding:0 7px}
+.stagechip{font-family:var(--mono);font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--brass);border:1px solid var(--brass);background:var(--brass-wash);padding:4px 9px;border-radius:2px}
+.now .hint{margin:9px 0 0;font-size:13.5px;color:var(--ink-2);max-width:66ch}
+
+/* ---------- transport ---------- */
+.deck{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:16px 0 14px}
+.play{font-family:var(--mono);font-size:12px;letter-spacing:.09em;text-transform:uppercase;
+  padding:14px 24px;border-radius:4px;background:var(--brass);color:var(--on-brass);border:1px solid var(--brass);
+  display:flex;align-items:center;gap:10px;transition:filter .16s}
+.play:hover:not(:disabled){filter:brightness(1.12)}
+.play svg{width:13px;height:13px;fill:currentColor}
+.plays{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+  margin-left:auto}
+
+/* ---------- the score strip ---------- */
+.score{border:1px solid var(--line);border-radius:5px;background:var(--surface);box-shadow:var(--shadow);
+  overflow:hidden;margin-bottom:16px}
+.sc-head{display:flex;align-items:center;gap:10px;padding:9px 13px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.sc-head .eyebrow{margin:0}
+.sc-head .rt{margin-left:auto;font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+.sc-scroll{overflow-x:auto}
+.bars{display:flex;border-bottom:1px solid var(--line)}
+.bar{flex:1 1 0;min-width:0;padding:6px 8px 5px;text-align:center;border-right:1px solid var(--line);
+  display:flex;flex-direction:column;gap:1px;justify-content:center}
+.bar:last-child{border-right:none}
+.bar .rn{font-family:var(--serif);font-size:19px;line-height:1.15;white-space:nowrap;color:var(--ink-2)}
+.bar .ltr{font-family:var(--sans);font-size:11.5px;font-weight:500;line-height:1.3;color:var(--muted);white-space:nowrap}
+.bar .frt{font-family:var(--mono);font-size:9.5px;letter-spacing:.05em;color:var(--muted);white-space:nowrap}
+.bar.hot{background:var(--brass-wash);box-shadow:inset 0 -2px 0 var(--brass-soft)}
+.bar.hot .rn{color:var(--brass)}
+.bar.ring{background:var(--steel-wash)}
+.lane{position:relative;height:66px;background:
+  repeating-linear-gradient(90deg,transparent,transparent calc(var(--beat) - 1px),var(--line) calc(var(--beat) - 1px),var(--line) var(--beat))}
+.nb{position:absolute;top:9px;bottom:9px;border-radius:3px;border:1px solid var(--line-strong);
+  background:var(--surface-2);display:flex;align-items:center;justify-content:center;
+  font-family:var(--serif);font-size:19px;color:var(--muted);overflow:hidden;
+  transition:background .14s,border-color .14s,color .14s}
+.nb.cursor{border-color:var(--brass);border-style:dashed}
+.nb.filled{background:var(--brass-wash);border-color:var(--brass-soft);color:var(--brass)}
+.nb.sounding{background:var(--steel-wash);border-color:var(--steel);color:var(--steel)}
+.nb.ok{background:var(--ok-wash);border-color:var(--ok);color:var(--ok)}
+.nb.no{background:var(--bad-wash);border-color:var(--bad);color:var(--bad)}
+.lane.blind .nb{font-size:17px}
+
+/* ---------- keypad ---------- */
+.pad{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-bottom:12px}
+.pk{padding:15px 4px 11px;border:1px solid var(--line-strong);border-radius:4px;background:var(--surface);
+  display:flex;flex-direction:column;align-items:center;gap:3px;transition:all .14s}
+.pk b{font-family:var(--serif);font-size:25px;font-weight:500;line-height:1}
+.pk span{font-family:var(--mono);font-size:8.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.pk:hover:not(:disabled){border-color:var(--brass);background:var(--brass-wash)}
+.pk:hover:not(:disabled) b,.pk:hover:not(:disabled) span{color:var(--brass)}
+.pk:disabled{border-style:dashed;background:transparent}
+.pk:disabled b{color:var(--muted)}
+.pk.hit{border-color:var(--brass);background:var(--brass-wash)}
+.pk.hit b{color:var(--brass)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* ---------- reveal ---------- */
+.reveal{border-top:1px solid var(--line);padding-top:18px;margin-top:20px}
+.rv-head strong{font-family:var(--serif);font-size:22px;font-weight:600;display:block}
+.rv-head strong.ok{color:var(--ok)} .rv-head strong.no{color:var(--bad)}
+.rv-head p{margin:5px 0 0;font-size:13.5px;color:var(--ink-2);max-width:64ch}
+.rv-head p b{color:var(--ink);font-weight:600}
+.rv-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.graded{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}
+.gd{border:1px solid var(--line);border-left:3px solid var(--line-strong);border-radius:3px;background:var(--surface);
+  padding:7px 11px;display:flex;flex-direction:column;gap:1px;min-width:62px}
+.gd.ok{border-left-color:var(--ok)} .gd.no{border-left-color:var(--bad)}
+.gd .d{font-family:var(--serif);font-size:19px;line-height:1.15}
+.gd.ok .d{color:var(--ok)} .gd.no .d{color:var(--bad)}
+.gd .nm{font-family:var(--mono);font-size:9.5px;letter-spacing:.05em;color:var(--muted)}
+.gd .sd{font-family:var(--mono);font-size:9px;letter-spacing:.04em;color:var(--bad)}
+
+/* ---------- rail ---------- */
+.rail{display:flex;flex-direction:column;gap:2px}
+.mod{padding:15px 0;border-top:1px solid var(--line)}
+.mod:first-child{border-top:none;padding-top:0}
+.mod h3{margin:0 0 10px;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--muted);font-weight:500}
+.stages{display:flex;flex-direction:column;gap:7px;margin-bottom:11px}
+.stg{display:grid;grid-template-columns:16px minmax(0,1fr);gap:9px;align-items:baseline;font-size:12.5px;color:var(--muted)}
+.stg .dot{width:9px;height:9px;border-radius:50%;border:1px solid var(--line-strong);margin-top:4px}
+.stg.done .dot{background:var(--ok);border-color:var(--ok)}
+.stg.cur .dot{background:var(--brass);border-color:var(--brass);box-shadow:0 0 0 3px var(--brass-wash)}
+.stg.cur{color:var(--ink)}
+.stg b{font-weight:600}
+.meter{display:flex;gap:4px;margin:0 0 8px}
+.meter i{flex:1;height:7px;border-radius:1px;background:var(--surface-2);border:1px solid var(--line)}
+.meter i.hit{background:var(--brass);border-color:var(--brass)}
+.meter i.miss{background:transparent;border-color:var(--bad)}
+.note{font-size:12px;color:var(--muted);margin:0}
+.curric{display:flex;flex-direction:column;gap:1px;max-height:250px;overflow-y:auto}
+.cu{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:8px;align-items:baseline;
+  padding:5px 6px;border-radius:2px;font-size:13px;text-align:left;width:100%}
+.cu:hover{background:var(--surface-2)}
+.cu .mk{font-family:var(--mono);font-size:10px;color:var(--muted)}
+.cu .pn{font-family:var(--serif);font-size:15px}
+.cu .st{font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.cu.on{background:var(--brass-wash)}
+.cu.on .pn,.cu.on .mk{color:var(--brass)}
+.cu.gr .mk{color:var(--ok)}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px}
+.row .k{color:var(--muted)}
+.row .v{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:13px}
+.degbars{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;align-items:end;margin-top:4px}
+.dbc{display:flex;flex-direction:column;align-items:center;gap:4px}
+.dbt{width:100%;height:40px;background:var(--surface-2);border:1px solid var(--line);border-radius:1px;
+  display:flex;align-items:flex-end;overflow:hidden}
+.dbf{width:100%;background:var(--brass)}
+.dbf.weak{background:var(--bad)}
+.dbl{font-family:var(--serif);font-size:13px;color:var(--ink-2)}
+label.fld{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:var(--ink-2);padding:5px 0}
+select,input[type=range]{font:inherit;accent-color:var(--brass)}
+select{font-family:var(--mono);font-size:12px;padding:4px 6px;border:1px solid var(--line-strong);border-radius:3px;
+  background:var(--surface);color:var(--ink);max-width:150px}
+input[type=range]{width:112px}
+.sw{width:38px;height:20px;border-radius:10px;border:1px solid var(--line-strong);background:var(--surface-2);
+  position:relative;transition:background .18s,border-color .18s;flex:none}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;
+  background:var(--muted);transition:transform .18s,background .18s}
+.sw[aria-checked="true"]{background:var(--brass-wash);border-color:var(--brass)}
+.sw[aria-checked="true"]::after{transform:translateX(18px);background:var(--brass)}
+.tiny{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);
+  padding:4px 0;text-align:left}
+.tiny:hover{color:var(--bad)}
+.cfm{display:flex;flex-direction:column;gap:9px;margin-top:6px;padding:11px 12px;
+  border:1px solid var(--bad);border-radius:3px;background:var(--bad-wash)}
+.cfm p{margin:0;font-size:12.5px;color:var(--ink-2);line-height:1.4}
+.cfm .btns{display:flex;gap:7px;flex-wrap:wrap}
+.ghost.danger{border-color:var(--bad);color:var(--bad)}
+.ghost.danger:hover:not(:disabled){border-color:var(--bad);color:var(--bad);background:var(--bad-wash)}
+.cleared{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ok);padding-top:6px}
+footer.wrap{margin:34px auto 0;padding:16px 20px 0;border-top:1px solid var(--line);
+  color:var(--muted);font-size:12.5px;line-height:1.7}
+footer kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line-strong);border-radius:2px;
+  padding:1px 5px;color:var(--ink-2)}
+
+.mobar{display:none}
+@media (max-width:620px){
+  body{padding-bottom:92px}
+  .now h2{font-size:26px}
+  .now h2 i{font-size:17px}
+  .pad{grid-template-columns:repeat(4,1fr)}
+  .pk{padding:13px 4px 9px}
+  .pk b{font-size:22px}
+  .bar .rn{font-size:17px}
+  .bar .ltr{font-size:10.5px}
+  .lane{height:58px}
+  .nb{font-size:18px}
+  select{font-size:16px;padding:7px 8px}
+  .brand h1{font-size:23px}
+  footer.wrap{display:none}
+  .mobar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;gap:8px;
+    padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--surface);
+    border-top:1px solid var(--line);box-shadow:0 -10px 26px -20px rgba(0,0,0,.55)}
+  .mo-b{flex:1;height:46px;border-radius:4px;border:1px solid var(--line-strong);color:var(--ink-2);
+    font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+  .mo-b.pri{background:var(--brass);color:var(--on-brass);border-color:var(--brass)}
+}
+/* ---------- sing it back (the Nail the Pitch engine) ---------- */
+.mic{width:12px;height:12px;fill:currentColor;flex:none;vertical-align:-1px;margin-right:6px}
+.ghost.mic-b{display:inline-flex;align-items:center}
+.ghost.sing-on{border-color:var(--steel);color:var(--steel);background:var(--steel-wash)}
+.sing{border:1px solid var(--line);border-left:3px solid var(--steel);border-radius:5px;background:var(--surface);
+  box-shadow:var(--shadow);padding:14px 16px 16px;margin:0 0 18px}
+.sing[hidden]{display:none!important}
+.sg-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.sg-head strong{font-family:var(--serif);font-size:21px;font-weight:500;display:block;line-height:1.2;margin-top:3px}
+.sg-x{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+  padding:6px 2px;flex:none}
+.sg-x:hover{color:var(--steel)}
+.sg-sub{margin:6px 0 0;font-size:13.5px;color:var(--ink-2);max-width:66ch;line-height:1.45}
+.sg-sets{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.sg-set{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;padding:7px 11px;border-radius:3px;
+  border:1px dashed var(--line-strong);color:var(--ink-2);transition:all .16s}
+.sg-set:hover{border-color:var(--steel);color:var(--steel)}
+.sg-set[aria-pressed="true"]{border-style:solid;border-color:var(--steel);color:var(--steel);background:var(--steel-wash)}
+.sg-slots{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 12px}
+.sg-slot{position:relative;min-width:52px;padding:7px 9px 7px;border:1px solid var(--line-strong);border-radius:3px;
+  background:var(--bg);display:flex;flex-direction:column;align-items:center;gap:1px;overflow:hidden;
+  transition:border-color .14s,background .14s}
+.sg-slot b{font-family:var(--serif);font-size:20px;font-weight:500;line-height:1.1;color:var(--ink-2)}
+.sg-slot span{font-family:var(--mono);font-size:9.5px;letter-spacing:.04em;color:var(--muted);white-space:nowrap}
+.sg-slot i{position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--steel)}
+.sg-slot.cur{border-color:var(--steel);background:var(--steel-wash)}
+.sg-slot.cur b{color:var(--steel)}
+.sg-slot.ok{border-color:var(--ok);background:var(--ok-wash)}
+.sg-slot.ok b{color:var(--ok)}
+.sg-slot.ok span{color:var(--ok)}
+.sg-slot.help{border-color:var(--brass-soft);background:var(--brass-wash)}
+.sg-slot.help b,.sg-slot.help span{color:var(--brass)}
+.sg-slot.skip{border-style:dashed;opacity:.55}
+.sg-live{display:grid;grid-template-columns:minmax(0,1fr) 178px;gap:14px;align-items:stretch}
+.sg-fig{position:relative;height:132px;border:1px solid var(--line);border-radius:3px;background:var(--bg);overflow:hidden}
+.sg-fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.sg-read{display:flex;flex-direction:column;justify-content:center;gap:5px;min-width:0}
+.sg-big{font-family:var(--serif);font-size:25px;line-height:1.1;font-weight:500}
+.sg-big.ok{color:var(--ok)} .sg-big.near{color:var(--brass)} .sg-big.far{color:var(--bad)}
+.sg-c{font-family:var(--mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.sg-deg{font-size:13px;color:var(--ink-2)}
+.sg-deg b{font-family:var(--serif);font-size:18px;color:var(--steel);font-weight:500}
+.sg-lvl{height:4px;background:var(--surface-2);border-radius:2px;overflow:hidden;margin-top:3px}
+.sg-lvl i{display:block;height:100%;width:0;background:var(--steel);transition:width .06s linear}
+.sg-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px;align-items:center}
+.sg-acts .solid{display:inline-flex;align-items:center}
+.sg-done{margin:12px 0 0;font-size:13.5px;color:var(--ink-2)}
+.sg-done b{color:var(--ok);font-weight:600}
+.sg-done[hidden],.sg-block[hidden]{display:none!important}
+.sg-block{margin-top:12px;padding:12px 14px;border:1px dashed var(--steel);border-radius:3px;background:var(--steel-wash);
+  font-size:13.5px;line-height:1.5;color:var(--ink-2)}
+.sg-block strong{display:block;color:var(--ink);font-weight:600;margin-bottom:3px}
+.sg-block a{display:inline-flex;margin-top:9px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;
+  text-transform:uppercase;padding:9px 14px;border-radius:3px;background:var(--steel);color:var(--surface);text-decoration:none}
+.nb.singing{box-shadow:inset 0 0 0 2px var(--steel)}
+.plate.singing{border-color:var(--steel)}
+@media (max-width:620px){
+  .sing{padding:13px 13px 14px}
+  .sg-live{grid-template-columns:minmax(0,1fr);gap:9px}
+  .sg-read{flex-direction:row;align-items:baseline;flex-wrap:wrap;column-gap:12px;row-gap:2px}
+  .sg-lvl{flex-basis:100%}
+  .sg-fig{height:116px}
+  .sg-acts .ghost,.sg-acts .solid{padding:11px 12px}
+}
+.hear .mic{margin-right:0}
+a.ghost{text-decoration:none;display:inline-flex;align-items:center}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<header class="top">
+  <div class="wrap top-in">
+    <div class="brand">
+      <h1>Melodic Ear</h1>
+      <span class="tag">scale degree training</span>
+    </div>
+    <div class="top-right">
+      <button class="ghost" id="helpBtn">? How it works</button>
+      <select id="chartSel" aria-label="Chart"></select>
+    </div>
+  </div>
+</header>
+
+<div class="wrap layout">
+  <main>
+    <section class="howto" id="howto">
+      <h3>How this works</h3>
+      <ol>
+        <li><span><b>The chords come first, and they set home.</b> You hear the progression once on its own — that is what tells your ear where <em>1</em> is. Then the same progression plays again with a short melodic phrase over it. The phrase never fills the whole progression; it sits inside it, the way a real line does.</span></li>
+        <li><span><b>Name the notes by scale degree.</b> Not letter names — <em>1</em> is home in whatever key you are in, and it stays <em>1</em> when you change key. The rhythm is given to you: the blocks below show how many notes there are and how long each one is, so all you have to find is the pitch.</span></li>
+        <li><span><b>Replay as much as you want.</b> There is no penalty for listening again. Comparing a note against home is the skill — not recall speed.</span></li>
+        <li><span><b>The range opens up slowly.</b> You start with only <em>1 2 3</em> over one progression. Get those solid and the fourth degree is added, then the fifth, until you have the whole scale. Then the progression changes and the range narrows again — because a <em>3</em> over <strong>IV</strong> does not sound like a <em>3</em> over <strong>I</strong>, and that is the thing worth learning.</span></li>
+        <li><span><b>Then sing it over the drone.</b> <em>Over the drone</em> holds the tonic underneath while you sing, and shows you the numbers instead of hiding them — because this one is not a test. With home sounding continuously, a degree stops being a distance you measure from somewhere and becomes a quality you recognise: the 7th leans, the 4th aches, the 5th sits still, the 6th goes soft. The hold is deliberately long; you have to stay on the note while it rubs against the tonic. Sing the phrase this way, or just walk the scale up and back down. A minute of this before you start is worth more than a dozen guessed answers.</span></li>
+        <li><span><b>Sing it back.</b> Tap <em>Sing it back</em> and the microphone follows your voice, note by note, in any octave. First you find home and sing <em>1</em>; then you sing the phrase. Each note locks when you hold it in tune. Singing a line before you name it is the quickest way to feel where each degree sits — and after you check, you can sing it again with the numbers showing.</span></li>
+      </ol>
+      <button class="close" id="howtoClose">Got it — hide this</button>
+    </section>
+
+    <section class="now">
+      <div class="now-head">
+        <div>
+          <span class="eyebrow">Now training</span>
+          <h2 id="chartTitle">—</h2>
+        </div>
+        <span class="stagechip" id="stageChip">—</span>
+      </div>
+      <p class="hint" id="chartHint">—</p>
+    </section>
+
+    <div class="deck">
+      <button class="play" id="playBtn">
+        <svg viewBox="0 0 24 24"><path d="M7 4l14 8-14 8z"/></svg>
+        <span id="playLbl">Play the take</span>
+      </button>
+      <button class="ghost" id="chordsBtn">Chords only</button>
+      <button class="ghost" id="melBtn">Melody pass</button>
+      <button class="ghost mic-b" id="singBtn"><svg class="mic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3m5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11z"/></svg>Sing it back</button>
+      <button class="ghost mic-b" id="droneBtn"><svg class="mic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h2v2H4zm3.5-3h2v8h-2zM11 4h2v16h-2zm3.5 4h2v8h-2zM18 11h2v2h-2z"/></svg>Over the drone</button>
+      <button class="ghost" id="stopBtn">Stop</button>
+      <span class="plays" id="playCount">not played yet</span>
+    </div>
+
+    <section class="score">
+      <div class="sc-head">
+        <span class="eyebrow">The take</span>
+        <span class="rt" id="scMeta">—</span>
+      </div>
+      <div class="sc-scroll"><div id="scInner">
+        <div class="bars" id="barRow"></div>
+        <div class="lane" id="lane"></div>
+      </div></div>
+    </section>
+
+    <section class="sing" id="sing" hidden></section>
+
+    <div class="pad" id="pad"></div>
+    <div class="acts">
+      <button class="ghost" id="delBtn">← Delete</button>
+      <button class="ghost" id="clrBtn">Clear</button>
+      <button class="solid" id="checkBtn" disabled>Check the line</button>
+    </div>
+
+    <section class="reveal" id="reveal" hidden>
+      <div class="rv-head"><strong id="rvHead">—</strong><p id="rvBody">—</p></div>
+      <div class="graded" id="graded"></div>
+      <div class="rv-acts">
+        <button class="ghost" id="rvLine">Hear the line alone</button>
+        <button class="ghost" id="rvTake">Hear the take again</button>
+        <button class="ghost mic-b" id="rvSing"><svg class="mic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3m5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11z"/></svg>Sing it with the numbers</button>
+        <button class="solid" id="nextBtn">Next phrase →</button>
+      </div>
+    </section>
+  </main>
+
+  <aside class="rail">
+    <div class="mod">
+      <h3>Progress on this chart</h3>
+      <div class="stages" id="stages"></div>
+      <div class="meter" id="meter"></div>
+      <p class="note" id="meterNote">—</p>
+    </div>
+
+    <div class="mod">
+      <h3>Key</h3>
+      <div class="row"><span class="k" id="keyLine">C major</span><span class="v">fixed</span></div>
+      <p class="note" style="margin-top:6px">Stays put until you change it below.</p>
+    </div>
+
+    <div class="mod">
+      <h3>The curriculum</h3>
+      <div class="curric" id="curric"></div>
+    </div>
+
+    <div class="mod">
+      <h3>Degrees you miss</h3>
+      <div class="degbars" id="degbars"></div>
+    </div>
+
+    <div class="mod">
+      <h3>Running tally</h3>
+      <div class="row"><span class="k">Lines clean</span><span class="v" id="stClean">0 / 0</span></div>
+      <div class="row"><span class="k">Notes right</span><span class="v" id="stNotes">0 / 0</span></div>
+      <div class="row"><span class="k">Streak</span><span class="v" id="stStreak">0</span></div>
+    </div>
+
+    <div class="mod">
+      <h3>Singing</h3>
+      <div class="row"><span class="k">Notes sung in tune</span><span class="v" id="sgNotes">0 / 0</span></div>
+      <div class="row"><span class="k">Lines sung clean</span><span class="v" id="sgLines">0 / 0</span></div>
+      <p class="note" style="margin-top:6px">Kept apart from your progress: singing never moves a range on or holds it back.</p>
+    </div>
+
+    <div class="mod">
+      <h3>Setup</h3>
+      <label class="fld">Key<select id="keySel"></select></label>
+      <label class="fld">Tempo<input type="range" id="tempo" min="54" max="132" step="2"></label>
+      <label class="fld">Show the rhythm<button class="sw" id="swRhythm" role="switch" aria-checked="true"></button></label>
+      <label class="fld">Tonic drone<button class="sw" id="swDrone" role="switch" aria-checked="false"></button></label>
+      <label class="fld">Drone level<input type="range" id="droneVol" min="0" max="1" step="0.05"></label>
+      <label class="fld">Fifth in the drone<button class="sw" id="swFifth" role="switch" aria-checked="true"></button></label>
+      <label class="fld">Show fingerings<button class="sw" id="swFrets" role="switch" aria-checked="true"></button></label>
+      <label class="fld">Sing home first<button class="sw" id="swHome" role="switch" aria-checked="true"></button></label>
+      <label class="fld">Singing tolerance<select id="tolSel">
+        <option value="easy">easy · ±40¢</option><option value="standard">standard · ±25¢</option><option value="tight">tight · ±12¢</option>
+      </select></label>
+      <button class="tiny" id="resetBtn">Reset all progress</button>
+      <div class="cfm" id="resetCfm" hidden>
+        <p>Erase every chart, every range and the tally, and start again at chart 01?</p>
+        <div class="btns">
+          <button class="ghost danger" id="resetYes">Erase it</button>
+          <button class="ghost" id="resetNo">Cancel</button>
+        </div>
+      </div>
+      <p class="cleared" id="cleared" hidden>Progress cleared — back to chart 01, degrees 1–3.</p>
+    </div>
+  </aside>
+</div>
+
+<div class="mobar" id="mobar">
+  <button class="mo-b pri" id="moPlay">Play</button>
+  <button class="mo-b" id="moMel">Melody</button>
+  <button class="mo-b" id="moSing">Sing</button>
+  <button class="mo-b" id="moDel">←</button>
+  <button class="mo-b" id="moCheck">Check</button>
+</div>
+
+<footer class="wrap">
+  <kbd>1</kbd>–<kbd>7</kbd> name a degree · <kbd>⌫</kbd> delete · <kbd>Enter</kbd> check, then next ·
+  <kbd>Space</kbd> play the take · <kbd>C</kbd> chords only · <kbd>M</kbd> melody pass · <kbd>L</kbd> the line alone · <kbd>S</kbd> sing it back · <kbd>Esc</kbd> stop.<br>
+  Replay as often as you like. Holding a note against home until you recognise it <em>is</em> the exercise.
+</footer>
+<script src="../shared/settings.js"></script>
+<script src="../shared/sing.js"></script>
+<script>
+"use strict";
+
+
+
+/* ============================ music theory ============================ */
+const QUAL = {
+  maj:{iv:[0,4,7],sym:''}, min:{iv:[0,3,7],sym:'m'}, dim:{iv:[0,3,6],sym:'dim'},
+  dom7:{iv:[0,4,7,10],sym:'7'}, min7:{iv:[0,3,7,10],sym:'m7'}
+};
+const CH = {
+  'I':[0,'maj'], 'ii':[2,'min'], 'iii':[4,'min'], 'IV':[5,'maj'],
+  'V':[7,'maj'], 'V7':[7,'dom7'], 'vi':[9,'min'], 'viio':[11,'dim']
+};
+const LABEL = {'I':'I','ii':'ii','iii':'iii','IV':'IV','V':'V','V7':'V⁷','vi':'vi','viio':'vii°'};
+const SHARP = ['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+const FLAT  = ['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'];
+const KEYS = [
+  {name:'C',pc:0,flats:true},{name:'G',pc:7,flats:false},{name:'D',pc:2,flats:false},
+  {name:'A',pc:9,flats:false},{name:'E',pc:4,flats:false},{name:'F',pc:5,flats:true},
+  {name:'B♭',pc:10,flats:true},{name:'E♭',pc:3,flats:true}
+];
+const MAJ = [0,2,4,5,7,9,11];
+const DEGNAME = ['tonic','supertonic','mediant','subdominant','dominant','submediant','leading'];
+
+/* A melody "step": 0 = degree 1, 6 = degree 7, 7 = the octave, -1 = the 7th below. */
+function semis(step){ const o = Math.floor(step/7); return o*12 + MAJ[step - o*7]; }
+function degOf(step){ return ((step % 7) + 7) % 7 + 1; }
+/* Is this degree a chord tone of this chord? Both reduced to semitones above the tonic. */
+function isChordTone(step, num){
+  const [root,q] = CH[num];
+  const pcs = QUAL[q].iv.map(i => (root + i) % 12);
+  return pcs.indexOf(((semis(step) % 12) + 12) % 12) >= 0;
+}
+function chordName(num, key){
+  const [semi,q] = CH[num];
+  const tbl = key.flats ? FLAT : SHARP;
+  return tbl[(key.pc + semi) % 12] + QUAL[q].sym;
+}
+function noteName(step, key){
+  const tbl = key.flats ? FLAT : SHARP;
+  return tbl[(((key.pc + semis(step)) % 12) + 12) % 12];
+}
+function rhythmName(b){
+  return b >= 4 ? 'whole' : b >= 3 ? 'dotted half' : b >= 2 ? 'half' :
+         b >= 1.5 ? 'dotted qtr' : b >= 1 ? 'quarter' : b >= 0.75 ? 'dotted 8th' : 'eighth';
+}
+
+/* ============================ fretboard ============================
+   Ported from Relative Ear: voicings are searched as real fingerings — a
+   4-fret window (open strings always allowed), correct bass note, no
+   orphaned strings, four fingers at most. Deterministic, so a chord sounds
+   identical everywhere it appears. */
+const TUNING = [40, 45, 50, 55, 59, 64];
+const vCache = new Map();
+
+function fretVoicing(num, key, prevPos){
+  const ck = num + '|' + key.pc + '|' + (prevPos == null ? 'x' : prevPos);
+  if(vCache.has(ck)) return vCache.get(ck);
+  const [semi, q] = CH[num];
+  const rootPc = (key.pc + semi) % 12;
+  const pcs = QUAL[q].iv.map(i => (rootPc + i) % 12);
+
+  let best = null, bestScore = 1e9;
+  const test = (frets, w, minStrings) => {
+    const snd = [];
+    for(let i = 0; i < 6; i++) if(frets[i] !== null) snd.push({s:i, m:TUNING[i] + frets[i], f:frets[i]});
+    if(snd.length < minStrings) return;
+    if(snd[0].m % 12 !== rootPc) return;
+    const cov = new Set(snd.map(x => x.m % 12));
+    if(cov.size < pcs.length) return;
+    const fret = snd.filter(x => x.f > 0);
+    const opens = snd.length - fret.length;
+    let atW = 0, above = 0;
+    fret.forEach(x => { if(x.f === w) atW++; else above++; });
+    if(atW >= 2 && opens > 0) return;
+    const fingers = (atW > 0 ? 1 : 0) + above;
+    if(fingers > 4) return;
+    let sc = -2.0 * snd.length + w * 1.1 + opens * w * 0.9 + fingers * 0.35;
+    for(let i = 1; i < snd.length; i++) if(snd[i].s !== snd[i-1].s + 1) sc += 2.6;
+    if(snd[snd.length-1].s !== 5) sc += 1.0;
+    if(fret.length) sc += (Math.max(...fret.map(x => x.f)) - Math.min(...fret.map(x => x.f))) * 0.5;
+    if(prevPos != null) sc += Math.abs(w - prevPos) * 0.6;
+    sc += Math.max(0, 59 - snd[snd.length-1].m) * 0.3;
+    if(snd.length > 1 && Math.abs(snd[1].m - snd[0].m) < 3) sc += 2.2;
+    if(sc < bestScore){ bestScore = sc; best = {frets:frets.slice(), notes:snd, pos:w}; }
+  };
+
+  for(const minS of [4, 3]){
+    for(let w = 0; w <= 11; w++){
+      const opts = TUNING.map(open => {
+        const list = [null];
+        for(let f = 0; f <= 14; f++){
+          if(f !== 0 && (f < w || f > w + 3)) continue;
+          if(pcs.includes((open + f) % 12)) list.push(f);
+        }
+        return list;
+      });
+      const cur = new Array(6);
+      (function rec(si){
+        if(si === 6){ test(cur, w, minS); return; }
+        for(const f of opts[si]){ cur[si] = f; rec(si + 1); }
+      })(0);
+    }
+    if(best) break;
+  }
+  if(!best){
+    const notes = [0,1,2].map(i => ({s:i, m:TUNING[i] + ((rootPc - TUNING[i]) % 12 + 12) % 12, f:0}));
+    best = {frets:[null,null,null,null,null,null], notes, pos:0};
+  }
+  vCache.set(ck, best);
+  return best;
+}
+function fretStr(v){
+  const a = v.frets.map(f => f === null ? 'x' : String(f));
+  return a.some(x => x.length > 1) ? a.join('-') : a.join('');
+}
+
+/* ============================ audio ============================
+   The Relative Ear instrument, unchanged: Karplus–Strong strings rendered
+   offline into one stereo buffer, then played through a guitar body. */
+let ctx = null, bodyIn = null, dry = null, wet = null, master = null, live = [], drone = null;
+const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+function mulberry32(a){ return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a);
+  t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function hash(str){ let h = 2166136261; for(let i = 0; i < str.length; i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+
+function audio(){
+  if(ctx) return ctx;
+  ctx = new (window.AudioContext || window.webkitAudioContext)();
+  master = ctx.createGain(); master.gain.value = 0.85; master.connect(ctx.destination);
+  dry = ctx.createGain(); dry.gain.value = 0.94; dry.connect(master);
+  wet = ctx.createGain(); wet.gain.value = 0.2; wet.connect(master);
+  const conv = ctx.createConvolver(); conv.buffer = makeIR(1.9, 3.1); conv.connect(wet);
+  const mk = (type, f, q, g) => { const b = ctx.createBiquadFilter(); b.type = type;
+    b.frequency.value = f; b.Q.value = q; if(g != null) b.gain.value = g; return b; };
+  const chain = [
+    mk('highpass', 62, 0.7), mk('peaking', 97, 1.3, 5.5), mk('peaking', 204, 1.7, 3.4),
+    mk('peaking', 432, 2.1, 2.3), mk('peaking', 1150, 1.0, -2.6), mk('peaking', 2650, 0.85, 3.6),
+    mk('lowpass', 9000, 0.6)
+  ];
+  for(let i = 0; i < chain.length - 1; i++) chain[i].connect(chain[i + 1]);
+  const out = chain[chain.length - 1];
+  out.connect(dry); out.connect(conv);
+  bodyIn = chain[0];
+  return ctx;
+}
+function makeIR(sec, decay){
+  const sr = ctx.sampleRate, n = Math.floor(sr * sec), b = ctx.createBuffer(2, n, sr);
+  for(let ch = 0; ch < 2; ch++){
+    const d = b.getChannelData(ch);
+    let lp = 0;
+    for(let i = 0; i < n; i++){
+      const w = (Math.random() * 2 - 1) * Math.pow(1 - i / n, decay);
+      lp += (w - lp) * 0.45;
+      d[i] = i < sr * 0.012 ? 0 : lp;
+    }
+  }
+  return b;
+}
+function pluck(L, R, sr, startT, freq, dur, gain, pan, rnd, open){
+  const i0 = Math.floor(startT * sr), n = Math.floor(dur * sr);
+  if(n <= 0 || i0 >= L.length) return;
+  const Ld = Math.max(2, Math.round(sr / freq));
+  const line = new Float32Array(Ld);
+  const pp = 0.17 + rnd() * 0.08;
+  let noise = 0, mean = 0;
+  for(let i = 0; i < Ld; i++){
+    const x = i / Ld;
+    const tri = x < pp ? x / pp : (1 - x) / (1 - pp);
+    noise += ((rnd() * 2 - 1) - noise) * 0.55;
+    line[i] = (tri - 0.5) * 1.35 + noise * 0.3;
+    mean += line[i];
+  }
+  mean /= Ld;
+  for(let i = 0; i < Ld; i++) line[i] -= mean;
+  const gl = gain * Math.cos((pan + 1) * Math.PI / 4), gr = gain * Math.sin((pan + 1) * Math.PI / 4);
+  const damp = open ? 0.99805 : 0.99655;
+  const bright = open ? 0.9 : 0.86;
+  let p = 0, st = 0;
+  const tl = Math.min(Math.floor(sr * 0.006), n);
+  let prevN = 0;
+  for(let i = 0; i < tl; i++){
+    const idx = i0 + i; if(idx >= L.length) break;
+    const w = rnd() * 2 - 1, hp = w - prevN; prevN = w;
+    const e = Math.pow(1 - i / tl, 3) * gain * 0.1;
+    L[idx] += hp * e * gl / gain; R[idx] += hp * e * gr / gain;
+  }
+  for(let i = 0; i < n; i++){
+    const idx = i0 + i; if(idx >= L.length) break;
+    let env = 1;
+    if(i < 40) env = i / 40;
+    const rem = n - i; if(rem < 2400) env *= rem / 2400;
+    const s = line[p] * env;
+    L[idx] += s * gl; R[idx] += s * gr;
+    st += (0.5 * (line[p] + line[(p + 1) % Ld]) * damp - st) * bright;
+    line[p] = st;
+    p = (p + 1) % Ld;
+  }
+}
+function strum(L, R, sr, t0, v, dur, rnd, down, force){
+  const order = down ? v.notes : v.notes.slice().reverse();
+  const step = 0.0145 + rnd() * 0.005;
+  order.forEach((nt, k) => {
+    const t = t0 + k * step + rnd() * 0.0025;
+    const low = nt.s < 2 ? 0.14 : nt.s > 3 ? -0.05 : 0;
+    const g = (force + low) * (0.9 + rnd() * 0.2);
+    const cents = (rnd() - 0.5) * 6;
+    const pan = -0.3 + nt.s * 0.12;
+    pluck(L, R, sr, t, mtof(nt.m) * Math.pow(2, cents / 1200), dur, g, pan, rnd, nt.f === 0);
+  });
+}
+function peakOf(L, R, n){
+  let pk = 0;
+  for(let i = 0; i < n; i++){ const a = Math.abs(L[i]); if(a > pk) pk = a; const b = Math.abs(R[i]); if(b > pk) pk = b; }
+  return pk;
+}
+/* One shared gain across every pass of a take, so the chords do not duck
+   when the melody is added on top. */
+function toBuf(L, R, n, g, musical){
+  const buf = ctx.createBuffer(2, n, ctx.sampleRate);
+  const cl = buf.getChannelData(0), cr = buf.getChannelData(1);
+  const fade = Math.min(Math.floor(0.25 * ctx.sampleRate), n);
+  for(let i = 0; i < n; i++){
+    const e = i > n - fade ? (n - i) / fade : 1;
+    cl[i] = L[i] * g * e; cr[i] = R[i] * g * e;
+  }
+  buf._dur = musical;
+  return buf;
+}
+
+/* ============================ the take ============================ */
+const BEATS = 4;                                   /* one bar per chord */
+const spb = () => 60 / S.settings.tempo;
+/* The line sits an octave above the chord voicings so it reads as a melody
+   and not as another voice in the chord. */
+function melRoot(key){ return 64 + (((key.pc - 4) % 12) + 12) % 12; }
+
+function renderTake(bars, key, phrase, startBar, mode){
+  audio();
+  const sr = ctx.sampleRate, sec = spb(), chordDur = BEATS * sec;
+  const musical = mode === 'line'
+    ? phraseBeats(phrase) * sec + 0.35
+    : bars.length * chordDur;
+  const n = Math.ceil((musical + 3.4) * sr);
+  const L = new Float32Array(n), R = new Float32Array(n);
+
+  if(mode !== 'line'){
+    let pos = null;
+    bars.forEach((num, i) => {
+      const v = fretVoicing(num, key, pos);
+      pos = v.pos;
+      const rnd = mulberry32(hash(num + i + key.pc + fretStr(v)));
+      const last = i === bars.length - 1;
+      strum(L, R, sr, i * chordDur, v, last ? 3.3 : chordDur + 0.55, rnd, i % 2 === 0, 0.52);
+    });
+  }
+  if(mode !== 'chords'){
+    const root = melRoot(key);
+    const rnd = mulberry32(hash('line' + key.pc + JSON.stringify(phrase.m)));
+    let b = mode === 'line' ? 0 : startBar * BEATS;
+    phrase.m.forEach(([step, beats], i) => {
+      const t = b * sec;
+      const ring = beats * sec + (i === phrase.m.length - 1 ? 2.2 : 0.75);
+      pluck(L, R, sr, t, mtof(root + semis(step)), ring, 0.92, 0.1, rnd, false);
+      b += beats;
+    });
+  }
+  return {L, R, n, musical};
+}
+function phraseBeats(p){ return p.m.reduce((a, x) => a + x[1], 0); }
+
+/* ============================ playback ============================ */
+function stopAll(){
+  Sing.muteFor(0.35);                 /* the room's reverb tail */
+  live.forEach(s => { try{ s.stop(); }catch(e){} });
+  live = [];
+  noteTimers.forEach(clearTimeout); noteTimers = [];
+  document.querySelectorAll('.playing').forEach(el => el.classList.remove('playing'));
+  document.querySelectorAll('.nb.sounding').forEach(el => el.classList.remove('sounding'));
+  document.querySelectorAll('.bar.ring').forEach(el => el.classList.remove('ring'));
+}
+let noteTimers = [], endTimer = null;
+function arm(sec){ clearTimeout(endTimer); endTimer = setTimeout(stopAll, sec * 1000 + 1200); Sing.muteFor(sec + 1.3); }
+function playSeq(items){
+  audio();
+  if(ctx.state === 'suspended') ctx.resume();
+  stopAll();
+  let t = ctx.currentTime + 0.04, total = 0;
+  items.forEach(it => {
+    const s = ctx.createBufferSource(); s.buffer = it.buf; s.connect(bodyIn); s.start(t); live.push(s);
+    if(it.at) it.at.forEach(m => {
+      noteTimers.push(setTimeout(m.fn, Math.max(0, (t - ctx.currentTime) * 1000 + m.ms)));
+    });
+    const step = (it.buf._dur || it.buf.duration) + (it.gap || 0);
+    t += step; total += step;
+  });
+  return total;
+}
+/* A harmonic-rich wave for the drone voices. A stack of sines sounds
+   sterile; what gives a tanpura its body is a long partial series with the
+   upper ones still singing — the jivari buzz. Twelve partials, shaped to
+   fall off gently rather than steeply. */
+let droneWave = null;
+function tanpuraWave(){
+  if(droneWave) return droneWave;
+  const amps = [0, 1, .62, .45, .34, .30, .24, .17, .13, .10, .07, .05, .04];
+  const real = new Float32Array(amps.length), imag = new Float32Array(amps.length);
+  for(let i = 1; i < amps.length; i++) imag[i] = amps[i];
+  droneWave = ctx.createPeriodicWave(real, imag);
+  return droneWave;
+}
+
+/* The tanpura spine: Pa-Sa-Sa-Sa. Pa is the 5th degree voiced BELOW the
+   tonic — a fourth down, not a fifth, because it is the 5th of the key
+   dropped an octave. In C that is G1 at 49 Hz, which also sits under the
+   pitch detector's 62 Hz floor, so the drone can never be read as your
+   voice. Then the tonic across three octaves.
+
+   Each voice is detuned a few cents against its neighbours so the stack
+   breathes instead of sitting still — except the tonic itself, which stays
+   exact, because it is the reference every cents reading is measured from. */
+function setDrone(on, key){
+  if(!on){
+    if(drone){ const d = drone; try{ d.g.gain.setTargetAtTime(0, ctx.currentTime, .15); }catch(e){}
+      setTimeout(() => d.o.forEach(o => { try{ o.stop(); }catch(e){} }), 700); }
+    drone = null; return;
+  }
+  audio();
+  if(ctx.state === 'suspended') ctx.resume();
+  if(drone) setDrone(false);
+  const g = ctx.createGain(); g.gain.value = 0; g.connect(master);
+  const lpf = ctx.createBiquadFilter();
+  lpf.type = 'lowpass'; lpf.frequency.value = 1250; lpf.Q.value = 0.4; lpf.connect(g);
+
+  const wave = tanpuraWave(), sa = 36 + key.pc;
+  const fifth = S.settings.droneFifth !== false;
+  const voices = [
+    fifth ? {midi:sa - 5, gain:0.46, detune:-4} : null,   /* Pa, a fourth below Sa */
+    {midi:sa - 12, gain:0.40, detune:+3},                 /* Sa, an octave below */
+    {midi:sa,      gain:1.00, detune:0},                  /* Sa — the reference, exact */
+    {midi:sa + 12, gain:0.54, detune:-2}                  /* Sa, an octave above */
+  ].filter(Boolean);
+  /* normalised so adding or dropping the fifth does not change how loud the
+     drone is — only how full it sounds */
+  const sum = voices.reduce((a, v) => a + v.gain, 0);
+  const o = voices.map(v => {
+    const os = ctx.createOscillator();
+    os.setPeriodicWave(wave);
+    os.frequency.value = mtof(v.midi);
+    os.detune.value = v.detune;
+    const og = ctx.createGain(); og.gain.value = v.gain / sum;
+    os.connect(og); og.connect(lpf); os.start(); return os;
+  });
+  g.gain.setTargetAtTime(0.045 + 0.125 * (S.settings.droneVol != null ? S.settings.droneVol : 0.45), ctx.currentTime, .4);
+  drone = {o, g};
+}
+
+/* ============================ the curriculum ============================
+   A unit of training is one CHART at one RANGE. You keep the progression
+   and widen the range: 1-3, then 1-4, up to the whole scale. Then the next
+   chart starts, because the same degree sounds different over new chords. */
+const CHARTS = [
+  {bars:['I','V','I'],          from:0, hint:'Two chords and nothing else. V leans hard on home, so every degree you hear is measured against a very clear 1. This is the cleanest frame there is — learn the sound of 1, 2 and 3 here before anything moves.'},
+  {bars:['I','IV','I'],         from:0, hint:'The other neighbour. IV lifts away from home instead of pulling back to it, and it contains 1 itself — so home stays lit while the colour changes underneath your line.'},
+  {bars:['I','IV','V','I'],     from:1, hint:'Both neighbours in one pass. Now a degree has to hold its identity across three different chords, which is where most ears start to wobble.'},
+  {bars:['I','V','vi','IV'],    from:2, hint:'The one you have heard ten thousand times. The vi bar drops the light without moving home, and your line has to stay anchored through it.'},
+  {bars:['I','vi','IV','V'],    from:2, hint:'The fifties turnaround. It circles home rather than leaving it, so the pull is gentler and the degrees are harder to pin down.'},
+  {bars:['ii','V','I'],         from:2, hint:'The cadence that never starts at home. You have to find 1 before it arrives — which is exactly the skill this whole thing is for.'},
+  {bars:['I','iii','IV','V'],   from:3, hint:'iii is the vaguest chord in the key: it shares notes with both I and V and commits to neither. Degrees sitting over it feel unmoored.'},
+  {bars:['vi','IV','I','V'],    from:3, hint:'Starts in the shadow and resolves late. By now you should be able to hold 1 in your head through a bar that does not contain it.'}
+];
+const RANGES = [
+  {max:2, n:'Degrees 1–3',  need:[8, 6]},
+  {max:3, n:'Degrees 1–4',  need:[8, 6]},
+  {max:4, n:'Degrees 1–5',  need:[10, 8]},
+  {max:5, n:'Degrees 1–6',  need:[10, 8]},
+  {max:6, n:'The whole scale', need:[12, 9]}
+];
+const chartName = c => c.bars.map(b => LABEL[b]).join(' ');
+
+/* ============================ the phrases ============================
+   Every phrase carries the bars it was written against, so it is only ever
+   offered over a chart that actually contains that harmony. Notes are
+   [step, beats]: step 0 is degree 1, step 6 is degree 7. Named tunes are
+   traditional and in the public domain; the rest are written for the drill.
+   Rhythm is not decoration — it is what makes a line hearable as a shape
+   instead of a list of pitches. */
+const PHRASES = [
+/* --- over a single bar of home ------------------------------------- */
+{h:['I'], n:'Hot Cross Buns',        m:[[2,1],[1,1],[0,2]]},
+{h:['I'], n:'Three Blind Mice',      m:[[2,1.5],[1,.5],[0,2]]},
+{h:['I'], n:'Frère Jacques',         m:[[0,1],[1,1],[2,1],[0,1]]},
+{h:['I'], n:'Row, Row, Row Your Boat', m:[[0,1],[0,1],[0,.5],[1,.5],[2,1]]},
+{h:['I'], n:'Yankee Doodle',         m:[[0,.5],[0,.5],[1,.5],[2,.5],[0,.5],[2,.5],[1,.5],[0,.5]]},
+{h:['I'], n:'Pop Goes the Weasel',   m:[[0,.5],[0,.5],[1,.5],[1,.5],[2,.5],[0,.5],[2,1]]},
+{h:['I'], n:'Step and settle',       m:[[0,1],[1,1],[2,1],[0,1]]},
+{h:['I'], n:'Held third',            m:[[2,2],[1,1],[0,1]]},
+{h:['I'], n:'Turn figure',           m:[[1,.5],[2,.5],[1,.5],[0,.5],[0,2]]},
+{h:['I'], n:'Off the beat',          m:[[0,.5],[2,1],[1,.5],[0,2]]},
+{h:['I'], n:'Rocking thirds',        m:[[2,.5],[1,.5],[2,.5],[1,.5],[0,2]]},
+{h:['I'], n:'Drop and lift',         m:[[2,1],[0,1],[1,1],[0,1]]},
+{h:['I'], n:'Long anchor',           m:[[0,2],[1,1],[2,1]]},
+{h:['I'], n:'Upper neighbour',       m:[[2,1],[3,.5],[2,.5],[1,1],[0,1]]},
+{h:['I'], n:'Reach for four',        m:[[0,1],[2,.5],[3,.5],[2,1],[0,1]]},
+{h:['I'], n:'Four down to one',      m:[[3,1],[2,1],[1,1],[0,1]]},
+{h:['I'], n:'Suspended four',        m:[[3,1.5],[2,.5],[1,1],[0,1]]},
+{h:['I'], n:'Little arch',           m:[[0,.5],[1,.5],[2,.5],[3,.5],[2,1],[0,1]]},
+{h:['I'], n:'Lean on four',          m:[[2,1],[3,1],[2,1],[0,1]]},
+{h:['I'], n:'When the Saints',       m:[[0,.5],[2,.5],[3,.5],[4,1.5],[2,1]]},
+{h:['I'], n:'Michael, Row the Boat', m:[[0,.5],[2,.5],[4,1],[4,1],[2,1]]},
+{h:['I'], n:'Deck the Halls',        m:[[4,1],[3,.5],[2,.5],[1,1],[0,1]]},
+{h:['I'], n:'Broken triad',          m:[[0,.5],[2,.5],[4,1],[2,1],[0,1]]},
+{h:['I'], n:'Falling from five',     m:[[4,1],[3,1],[2,1],[0,1]]},
+{h:['I'], n:'Out and back',          m:[[0,1],[4,1],[2,2]]},
+{h:['I'], n:'Leap to five',          m:[[0,.5],[4,1.5],[3,1],[2,1]]},
+{h:['I'], n:'Zig-zag',               m:[[2,.5],[4,.5],[2,.5],[0,.5],[0,2]]},
+{h:['I'], n:'Twinkle, Twinkle',      m:[[0,.5],[0,.5],[4,.5],[4,.5],[5,.5],[5,.5],[4,1]]},
+{h:['I'], n:'Old MacDonald',         m:[[0,.5],[0,.5],[0,.5],[4,.5],[5,.5],[5,.5],[4,1]]},
+{h:['I'], n:'Camptown Races',        m:[[4,.5],[4,.5],[2,1],[4,.5],[5,.5],[4,1]]},
+{h:['I'], n:'Oh! Susanna',           m:[[0,.5],[1,.5],[2,1],[4,1],[4,1]]},
+{h:['I'], n:'Silent Night',          m:[[4,1.5],[5,.5],[4,1],[2,1]]},
+{h:['I'], n:'London Bridge',         m:[[4,.5],[5,.5],[4,.5],[3,.5],[2,1],[0,1]]},
+{h:['I'], n:'Sixth coming down',     m:[[5,1],[4,1],[2,1],[0,1]]},
+{h:['I'], n:'Over the top',          m:[[0,.5],[2,.5],[4,1],[5,1],[4,1]]},
+{h:['I'], n:'Swing to six',          m:[[4,.5],[5,.5],[4,1],[2,2]]},
+{h:['I'], n:'Wide open',             m:[[0,1],[5,1],[4,2]]},
+{h:['I'], n:'Leading tone in',       m:[[6,.5],[0,1.5],[1,1],[2,1]]},
+{h:['I'], n:'Seventh falling',       m:[[0,1],[6,1],[5,1],[4,1]]},
+{h:['I'], n:'Full stack',            m:[[0,.5],[2,.5],[4,.5],[6,.5],[5,1],[4,1]]},
+{h:['I'], n:'Long seven',            m:[[6,1],[5,1],[4,2]]},
+{h:['I'], n:'Climb and resolve',     m:[[4,1],[5,1],[6,1],[0,1]]},
+{h:['I'], n:'Seven underneath',      m:[[0,1],[6,.5],[0,.5],[2,1],[4,1]]},
+{h:['I'], n:'Scale run',             m:[[0,.5],[1,.5],[2,.5],[3,.5],[4,.5],[5,.5],[6,.5],[0,.5]]},
+/* --- two bars: home, then the chord that pulls ---------------------- */
+{h:['I','V'], n:'Ode to Joy',        m:[[2,1],[2,1],[3,1],[4,1],[4,1],[3,1],[2,1],[1,1]]},
+{h:['I','V'], n:'Lightly Row',       m:[[4,1],[2,1],[2,2],[3,1],[1,1],[1,2]]},
+{h:['I','V'], n:'Three up, two down',m:[[2,1],[1,1],[0,1],[1,1],[2,1],[1,1],[1,2]]},
+{h:['I','V'], n:'Settle on two',     m:[[0,1],[2,1],[1,2],[0,1],[1,1],[1,2]]},
+{h:['I','V'], n:'Arc over the change',m:[[0,1],[2,1],[4,2],[3,1],[2,1],[1,2]]},
+{h:['I','V'], n:'Seventh at the turn',m:[[0,1],[2,1],[4,2],[6,1],[4,1],[1,2]]},
+/* --- two bars: away, then home -------------------------------------- */
+{h:['V','I'], n:'Two resolving to one', m:[[1,2],[1,1],[2,1],[0,4]]},
+{h:['V','I'], n:'Dominant drop',     m:[[4,1],[1,1],[4,2],[2,1],[0,3]]},
+{h:['V','I'], n:'Leading tone home', m:[[1,1],[6,1],[1,1],[6,1],[0,4]]},
+{h:['IV','I'], n:'Lift and land',    m:[[0,2],[2,1],[1,1],[0,4]]},
+{h:['IV','I'], n:'Sixth to five',    m:[[3,1],[5,1],[3,2],[2,1],[0,3]]},
+{h:['I','IV'], n:'Open the fourth',  m:[[2,1],[1,1],[0,2],[1,1],[2,1],[0,2]]},
+{h:['I','IV'], n:'Rise to six',      m:[[0,1],[2,1],[4,2],[5,1],[3,1],[5,2]]},
+/* --- two bars over the darker chords -------------------------------- */
+{h:['vi','IV'], n:'Shadow and lift', m:[[0,1],[5,1],[4,2],[3,1],[5,1],[0,2]]},
+{h:['V','vi'],  n:'Deceptive',       m:[[4,1],[1,1],[6,2],[5,1],[0,1],[2,2]]},
+{h:['ii','V'],  n:'Into the cadence',m:[[3,1],[1,1],[3,2],[4,1],[1,1],[4,2]]},
+{h:['iii','IV'],n:'Unmoored',        m:[[2,1],[4,1],[6,2],[5,1],[0,1],[3,2]]}
+];
+PHRASES.forEach(p => { p.top = Math.max.apply(null, p.m.map(x => x[0])); p.beats = phraseBeats(p); });
+
+/* A phrase fits a chart if its bars appear in the chart as a run, and it
+   does not overflow the bars it was written for. */
+function placements(chart, range){
+  const out = [];
+  PHRASES.forEach(p => {
+    if(p.top > range.max) return;
+    if(p.beats > p.h.length * BEATS) return;
+    for(let s = 0; s + p.h.length <= chart.bars.length; s++){
+      let ok = true;
+      for(let k = 0; k < p.h.length; k++) if(chart.bars[s + k] !== p.h[k]){ ok = false; break; }
+      if(ok) out.push({p, startBar:s});
+    }
+  });
+  return out;
+}
+
+/* ============================ state ============================ */
+const SKEY = 'melodic-ear-v1';
+const DEF = {
+  chart:0, units:{}, tally:{lines:0, clean:0, notes:0, right:0, streak:0},
+  deg:{1:[0,0],2:[0,0],3:[0,0],4:[0,0],5:[0,0],6:[0,0],7:[0,0]},
+  sing:{notes:0, tune:0, lines:0, clean:0},
+  settings:{key:'C', tempo:84, rhythm:true, drone:false, frets:true, seen:false, singHome:true, singTol:'standard', droneVol:0.45}
+};
+let S = load();
+Shared.adopt(S.settings);   /* key, tempo, tolerance, drone level: player-level, not tool-level */
+function load(){
+  try{
+    const raw = JSON.parse(localStorage.getItem(SKEY));
+    if(raw && raw.settings) return Object.assign({}, JSON.parse(JSON.stringify(DEF)), raw, {
+      settings:Object.assign({}, DEF.settings, raw.settings),
+      tally:Object.assign({}, DEF.tally, raw.tally || {}),
+      deg:Object.assign({}, DEF.deg, raw.deg || {}),
+      sing:Object.assign({}, DEF.sing, raw.sing || {}),
+      units:raw.units || {}
+    });
+  }catch(e){}
+  return JSON.parse(JSON.stringify(DEF));
+}
+function save(){ try{ localStorage.setItem(SKEY, JSON.stringify(S)); }catch(e){} }
+function uk(ci, ri){ return ci + ':' + ri; }
+function unit(ci, ri){
+  const k = uk(ci, ri);
+  if(!S.units[k]) S.units[k] = {recent:[], trials:0, clean:0, done:false};
+  return S.units[k];
+}
+function curRange(ci){
+  for(let r = CHARTS[ci].from; r < RANGES.length; r++) if(!unit(ci, r).done) return r;
+  return RANGES.length - 1;
+}
+function chartDone(ci){
+  for(let r = CHARTS[ci].from; r < RANGES.length; r++) if(!unit(ci, r).done) return false;
+  return true;
+}
+function theKey(){ return KEYS.find(k => k.name === S.settings.key) || KEYS[0]; }
+
+/* ============================ a trial ============================ */
+let trial = null, takeBufs = null, plays = 0;
+
+function newTrial(){
+  const ci = S.chart, ri = curRange(ci);
+  const chart = CHARTS[ci], range = RANGES[ri];
+  let opts = placements(chart, range);
+  /* Lean on phrases that actually use the degree this range just added —
+     otherwise widening the range would change nothing you hear. */
+  const fresh = opts.filter(o => o.p.top === range.max);
+  if(fresh.length && Math.random() < 0.65) opts = fresh;
+  /* don't repeat the last phrase — unless it is the only one that fits */
+  if(trial){ const f = opts.filter(o => o.p.n !== trial.phrase.n); if(f.length) opts = f; }
+  const pickOne = opts[Math.floor(Math.random() * opts.length)];
+
+  trial = {
+    ci, ri, chart, range, key:theKey(),
+    phrase:pickOne.p, startBar:pickOne.startBar,
+    answer:[], done:false, marks:null
+  };
+  takeBufs = null; plays = 0;
+  render();
+  if(ctx) setTimeout(() => { try{ buildBufs(); }catch(e){} }, 40);   /* render ahead of the click */
+}
+
+function buildBufs(){
+  if(takeBufs) return takeBufs;
+  const {chart, key, phrase, startBar} = trial;
+  const a = renderTake(chart.bars, key, phrase, startBar, 'chords');
+  const b = renderTake(chart.bars, key, phrase, startBar, 'both');
+  const g = 0.8 / Math.max(peakOf(a.L, a.R, a.n), peakOf(b.L, b.R, b.n), 1e-6);
+  takeBufs = {
+    chords: toBuf(a.L, a.R, a.n, g, a.musical),
+    both:   toBuf(b.L, b.R, b.n, g, b.musical),
+    line:   null
+  };
+  return takeBufs;
+}
+function lineBuf(){
+  buildBufs();
+  if(!takeBufs.line){
+    const c = renderTake(trial.chart.bars, trial.key, trial.phrase, trial.startBar, 'line');
+    takeBufs.line = toBuf(c.L, c.R, c.n, 0.8 / Math.max(peakOf(c.L, c.R, c.n), 1e-6), c.musical);
+  }
+  return takeBufs.line;
+}
+
+/* note-by-note highlighting while the melody pass runs */
+function noteMarks(offsetBeats){
+  const sec = spb(), out = [];
+  let b = offsetBeats;
+  trial.phrase.m.forEach((nt, i) => {
+    const ms = b * sec * 1000;
+    out.push({ms, fn:() => {
+      document.querySelectorAll('.nb.sounding').forEach(e => e.classList.remove('sounding'));
+      const el = document.querySelector('.nb[data-i="' + i + '"]');
+      if(el) el.classList.add('sounding');
+    }});
+    b += nt[1];
+  });
+  out.push({ms:b * sec * 1000, fn:() => {
+    document.querySelectorAll('.nb.sounding').forEach(e => e.classList.remove('sounding'));
+  }});
+  return out;
+}
+function barMarks(){
+  const sec = spb(), out = [];
+  trial.chart.bars.forEach((_, i) => {
+    out.push({ms:i * BEATS * sec * 1000, fn:() => {
+      document.querySelectorAll('.bar.ring').forEach(e => e.classList.remove('ring'));
+      const el = document.querySelector('.bar[data-b="' + i + '"]');
+      if(el) el.classList.add('ring');
+    }});
+  });
+  return out;
+}
+
+function playTake(){
+  const b = buildBufs();
+  plays++;
+  arm(playSeq([
+    {buf:b.chords, at:barMarks()},
+    {buf:b.both, at:barMarks().concat(noteMarks(trial.startBar * BEATS))}
+  ]));
+  document.getElementById('playBtn').classList.add('playing');
+  paintPlays();
+}
+function playChords(){
+  const b = buildBufs();
+  arm(playSeq([{buf:b.chords, at:barMarks()}]));
+  document.getElementById('chordsBtn').classList.add('playing');
+}
+function playMelodyPass(){
+  const b = buildBufs();
+  plays++;
+  arm(playSeq([{buf:b.both, at:barMarks().concat(noteMarks(trial.startBar * BEATS))}]));
+  document.getElementById('melBtn').classList.add('playing');
+  paintPlays();
+}
+function playLine(){
+  arm(playSeq([{buf:lineBuf(), at:noteMarks(0)}]));
+  document.getElementById('rvLine').classList.add('playing');
+}
+
+/* ============================ answering ============================ */
+function enter(d){
+  if(trial.done) return;
+  if(!allowed().has(d)) return;
+  if(trial.answer.length >= trial.phrase.m.length) return;
+  trial.answer.push(d);
+  const b = document.querySelector('.pk[data-d="' + d + '"]');
+  if(b){ b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 130); }
+  paintLane(); paintActs();
+}
+function allowed(){
+  const s = new Set();
+  for(let st = 0; st <= trial.range.max; st++) s.add(degOf(st));
+  return s;
+}
+function check(){
+  if(trial.done || trial.answer.length !== trial.phrase.m.length) return;
+  const marks = trial.phrase.m.map(([step], i) => ({
+    step, deg:degOf(step), said:trial.answer[i], ok:trial.answer[i] === degOf(step)
+  }));
+  const clean = marks.every(m => m.ok);
+  trial.marks = marks; trial.done = true;
+
+  const u = unit(trial.ci, trial.ri);
+  u.trials++; if(clean) u.clean++;
+  u.recent.push(clean ? 1 : 0);
+  const [win] = trial.range.need;
+  while(u.recent.length > win) u.recent.shift();
+
+  marks.forEach(m => { S.deg[m.deg][1]++; if(m.ok) S.deg[m.deg][0]++; });
+  S.tally.lines++; if(clean) S.tally.clean++;
+  S.tally.notes += marks.length;
+  S.tally.right += marks.filter(m => m.ok).length;
+  S.tally.streak = clean ? S.tally.streak + 1 : 0;
+
+  let graduated = false, chartCleared = false;
+  const [need, hits] = trial.range.need;
+  if(!u.done && u.recent.length >= need && u.recent.reduce((a, b) => a + b, 0) >= hits){
+    u.done = true; graduated = true;
+    if(chartDone(trial.ci) && S.chart < CHARTS.length - 1){ S.chart++; chartCleared = true; }
+  }
+  trial.graduated = graduated; trial.chartCleared = chartCleared;
+  save();
+  render();
+  showReveal();
+  if(Sing.isOpen()) openSing('numbers');
+}
+
+/* ============================ rendering ============================ */
+const $ = id => document.getElementById(id);
+
+function paintPlays(){
+  $('playCount').textContent = plays === 0 ? 'not played yet' : plays === 1 ? 'played once' : 'played ' + plays + '×';
+}
+function paintBars(){
+  const {chart, key, phrase, startBar} = trial;
+  const endBar = startBar + phrase.h.length - 1;
+  let h = '', pos = null;
+  chart.bars.forEach((num, i) => {
+    const v = S.settings.frets ? fretVoicing(num, key, pos) : null;
+    if(v) pos = v.pos;
+    const hot = i >= startBar && i <= endBar;
+    h += '<div class="bar' + (hot ? ' hot' : '') + '" data-b="' + i + '">' +
+         '<span class="rn">' + LABEL[num] + '</span>' +
+         '<span class="ltr">' + chordName(num, key) + '</span>' +
+         (v ? '<span class="frt">' + fretStr(v) + '</span>' : '') + '</div>';
+  });
+  $('barRow').innerHTML = h;
+}
+function paintLane(){
+  const {chart, phrase, startBar} = trial;
+  const total = chart.bars.length * BEATS;
+  const count = phrase.m.length;
+  const showRhythm = S.settings.rhythm;
+  const lane = $('lane');
+  /* Rhythm off: equal blocks, and the grid follows them — the line's shape
+     stops being visible and you have to take it entirely from the ear. */
+  lane.style.setProperty('--beat', (showRhythm ? 100 / total : 100 / count) + '%');
+  lane.classList.toggle('blind', !showRhythm);
+  /* Hold a floor under the beat so an eighth note never shrinks below a
+     readable block; the strip scrolls sideways rather than squeezing. */
+  $('scInner').style.minWidth = (showRhythm ? total * 46 : count * 64) + 'px';
+  let b = startBar * BEATS, h = '';
+  phrase.m.forEach(([step, beats], i) => {
+    const left = showRhythm ? (b / total) * 100 : (i / count) * 100;
+    const w    = showRhythm ? (beats / total) * 100 : 100 / count;
+    const said = trial.answer[i];
+    let cls = 'nb', body = '';
+    if(trial.done){
+      const m = trial.marks[i];
+      cls += m.ok ? ' ok' : ' no';
+      body = m.deg;
+    } else if(said != null){
+      cls += ' filled'; body = said;
+    } else if(trial.answer.length === i){
+      cls += ' cursor'; body = '<span style="opacity:.5">?</span>';
+    } else {
+      body = '<span style="opacity:.32">·</span>';
+    }
+    if(singNb === i) cls += ' singing';
+    h += '<div class="' + cls + '" data-i="' + i + '" style="left:' + left + '%;width:calc(' + w + '% - 3px)">' +
+         body + '</div>';
+    b += beats;
+  });
+  lane.innerHTML = h;
+  $('scMeta').textContent = phrase.m.length + ' notes · ' +
+    (S.settings.rhythm ? 'rhythm given' : 'rhythm hidden') + ' · ' + S.settings.tempo + ' bpm';
+}
+function paintPad(){
+  const ok = allowed();
+  let h = '';
+  for(let d = 1; d <= 7; d++){
+    const on = ok.has(d) && !trial.done && trial.answer.length < trial.phrase.m.length;
+    h += '<button class="pk" data-d="' + d + '"' + (on ? '' : ' disabled') + '>' +
+         '<b>' + d + '</b><span>' + DEGNAME[d-1] + '</span></button>';
+  }
+  $('pad').innerHTML = h;
+}
+function paintActs(){
+  const full = trial.answer.length === trial.phrase.m.length;
+  $('checkBtn').disabled = !full || trial.done;
+  $('delBtn').disabled = !trial.answer.length || trial.done;
+  $('clrBtn').disabled = !trial.answer.length || trial.done;
+  paintPad();
+}
+function paintRail(){
+  const ci = trial.ci;
+  let h = '';
+  RANGES.forEach((r, i) => {
+    if(i < CHARTS[ci].from) return;
+    const u = unit(ci, i);
+    const cls = u.done ? 'done' : i === trial.ri ? 'cur' : '';
+    h += '<div class="stg ' + cls + '"><span class="dot"></span><span><b>' + r.n + '</b></span></div>';
+  });
+  $('stages').innerHTML = h;
+
+  const u = unit(ci, trial.ri), [need, hits] = trial.range.need;
+  let m = '';
+  for(let i = 0; i < need; i++){
+    const v = u.recent[i];
+    m += '<i class="' + (v === 1 ? 'hit' : v === 0 ? 'miss' : '') + '"></i>';
+  }
+  $('meter').innerHTML = m;
+  const got = u.recent.reduce((a, b) => a + b, 0);
+  $('meterNote').textContent = u.done
+    ? 'Cleared. ' + RANGES[trial.ri].n.toLowerCase() + ' is solid on this chart.'
+    : got + ' clean of the last ' + u.recent.length + ' — ' + hits + ' of ' + need + ' clears this range.';
+
+  let c = '';
+  CHARTS.forEach((ch, i) => {
+    const done = chartDone(i), on = i === ci;
+    const r = curRange(i);
+    c += '<button class="cu' + (on ? ' on' : '') + (done ? ' gr' : '') + '" data-c="' + i + '">' +
+         '<span class="mk">' + (done ? '✓' : String(i + 1).padStart(2, '0')) + '</span>' +
+         '<span class="pn">' + chartName(ch) + '</span>' +
+         '<span class="st">' + (done ? 'done' : RANGES[r].n.replace('Degrees ', '').replace('The whole scale', 'all 7')) + '</span></button>';
+  });
+  $('curric').innerHTML = c;
+  $('curric').querySelectorAll('.cu').forEach(b => b.addEventListener('click', () => {
+    S.chart = +b.dataset.c; save(); nextTrial(true);
+  }));
+
+  let d = '';
+  for(let i = 1; i <= 7; i++){
+    const [hit, att] = S.deg[i];
+    const pct = att ? hit / att : null;
+    const hgt = pct === null ? 0 : Math.max(3, Math.round(pct * 40));
+    d += '<div class="dbc"><div class="dbt"><div class="dbf' + (pct !== null && pct < .7 ? ' weak' : '') +
+         '" style="height:' + hgt + 'px"></div></div><span class="dbl">' + i + '</span></div>';
+  }
+  $('degbars').innerHTML = d;
+
+  $('stClean').textContent = S.tally.clean + ' / ' + S.tally.lines;
+  $('stNotes').textContent = S.tally.right + ' / ' + S.tally.notes;
+  $('stStreak').textContent = S.tally.streak;
+  paintSingTally();
+  $('keyLine').textContent = trial.key.name + ' major';
+}
+function render(){
+  const {chart, range, phrase} = trial;
+  $('chartTitle').innerHTML = chartName(chart) + ' <i>in</i> ' + trial.key.name;
+  $('chartHint').textContent = chart.hint;
+  $('stageChip').textContent = range.n;
+  $('playLbl').textContent = plays ? 'Play it again' : 'Play the take';
+  paintBars(); paintLane(); paintActs(); paintRail(); paintPlays();
+  $('chartSel').value = String(S.chart);
+}
+function showReveal(){
+  const m = trial.marks, clean = m.every(x => x.ok);
+  $('reveal').hidden = false;
+  const head = $('rvHead');
+  head.textContent = clean ? 'Clean.' : m.filter(x => x.ok).length + ' of ' + m.length + ' right.';
+  head.className = clean ? 'ok' : 'no';
+
+  const degs = m.map(x => x.deg).join(' ');
+  const notes = m.map(x => noteName(x.step, trial.key)).join(' ');
+  let body = 'The line was <b>' + degs + '</b> — ' + notes + ' in ' + trial.key.name +
+             '. That is <b>' + trial.phrase.n + '</b>, written over ' +
+             trial.phrase.h.map(x => LABEL[x]).join(' ') + '.';
+  if(trial.chartCleared) body += ' <b>That clears this chart.</b> ' + chartName(CHARTS[S.chart]) + ' is next.';
+  else if(trial.graduated) body += ' <b>Range cleared</b> — the next degree is in play now.';
+  $('rvBody').innerHTML = body;
+
+  $('graded').innerHTML = m.map((x, i) =>
+    '<div class="gd ' + (x.ok ? 'ok' : 'no') + '">' +
+    '<span class="d">' + x.deg + '</span>' +
+    '<span class="nm">' + noteName(x.step, trial.key) + ' · ' + rhythmName(trial.phrase.m[i][1]) + '</span>' +
+    (x.ok ? '' : '<span class="sd">you said ' + x.said + '</span>') + '</div>').join('');
+  $('nextBtn').focus();
+}
+
+/* ============================ wiring ============================ */
+const csel = $('chartSel');
+CHARTS.forEach((c, i) => {
+  const o = document.createElement('option');
+  o.value = String(i); o.textContent = String(i + 1).padStart(2, '0') + ' — ' + chartName(c);
+  csel.appendChild(o);
+});
+csel.addEventListener('change', () => { S.chart = +csel.value; save(); nextTrial(true); });
+
+const ksel = $('keySel');
+KEYS.forEach(k => {
+  const o = document.createElement('option');
+  o.value = k.name; o.textContent = k.name + ' major';
+  ksel.appendChild(o);
+});
+ksel.value = S.settings.key;
+ksel.addEventListener('change', () => {
+  S.settings.key = ksel.value; save();
+  if(S.settings.drone) setDrone(true, theKey());
+  nextTrial(true);
+});
+
+const tempo = $('tempo');
+tempo.value = S.settings.tempo;
+tempo.addEventListener('input', () => { S.settings.tempo = +tempo.value; save(); takeBufs = null; paintLane(); });
+
+function sw(id, get, set){
+  const el = $(id);
+  const paint = () => el.setAttribute('aria-checked', String(!!get()));
+  paint();
+  el.addEventListener('click', () => { set(!get()); save(); paint(); });
+}
+sw('swRhythm', () => S.settings.rhythm, v => { S.settings.rhythm = v; paintLane(); });
+sw('swDrone',  () => S.settings.drone,  v => { S.settings.drone = v; if(!Sing.listening()) setDrone(v, theKey()); });
+sw('swHome',   () => S.settings.singHome, v => { S.settings.singHome = v; if(Sing.kind() === 'back') openSing('back'); });
+const tolSel = $('tolSel');
+tolSel.value = S.settings.singTol;
+tolSel.addEventListener('change', () => { S.settings.singTol = tolSel.value; save(); });
+sw('swFrets',  () => S.settings.frets,  v => { S.settings.frets = v; paintBars(); });
+
+$('howto').hidden = S.settings.seen;
+$('howtoClose').addEventListener('click', () => { S.settings.seen = true; save(); $('howto').hidden = true; });
+$('helpBtn').addEventListener('click', () => { $('howto').hidden = !$('howto').hidden; });
+
+$('playBtn').addEventListener('click', playTake);
+$('chordsBtn').addEventListener('click', playChords);
+$('melBtn').addEventListener('click', playMelodyPass);
+$('stopBtn').addEventListener('click', stopAll);
+$('rvLine').addEventListener('click', playLine);
+$('rvTake').addEventListener('click', playTake);
+$('nextBtn').addEventListener('click', () => nextTrial());
+$('delBtn').addEventListener('click', () => { if(!trial.done){ trial.answer.pop(); paintLane(); paintActs(); } });
+$('clrBtn').addEventListener('click', () => { if(!trial.done){ trial.answer = []; paintLane(); paintActs(); } });
+$('checkBtn').addEventListener('click', check);
+$('pad').addEventListener('click', e => {
+  const b = e.target.closest('.pk');
+  if(b && !b.disabled) enter(+b.dataset.d);
+});
+
+$('moPlay').addEventListener('click', playTake);
+$('moMel').addEventListener('click', playMelodyPass);
+$('moDel').addEventListener('click', () => { if(!trial.done){ trial.answer.pop(); paintLane(); paintActs(); } });
+$('moCheck').addEventListener('click', () => { if(trial.done) nextTrial(); else check(); });
+
+const rBtn = $('resetBtn'), rCfm = $('resetCfm');
+let clearTimer = null;
+rBtn.addEventListener('click', () => { rCfm.hidden = false; rBtn.hidden = true; });
+$('resetNo').addEventListener('click', () => { rCfm.hidden = true; rBtn.hidden = false; });
+$('resetYes').addEventListener('click', () => {
+  const keep = S.settings;
+  S = JSON.parse(JSON.stringify(DEF));
+  S.settings = keep;                       /* your key, tempo and switches survive */
+  save();
+  rCfm.hidden = true; rBtn.hidden = false;
+  $('cleared').hidden = false;
+  clearTimeout(clearTimer); clearTimer = setTimeout(() => { $('cleared').hidden = true; }, 4000);
+  nextTrial(true);
+});
+
+function nextTrial(silent){
+  stopAll();
+  $('reveal').hidden = true;
+  newTrial();
+  if(Sing.isOpen()) openSing('back');
+  if(ctx && !silent) setTimeout(playTake, 140);
+}
+
+document.addEventListener('keydown', e => {
+  /* a focused control owns its own Enter/Space — don't fire the action twice */
+  if(e.target.matches('select, input, textarea, button')) return;
+  const k = e.key.toLowerCase();
+  if(k >= '1' && k <= '7' && !trial.done){ enter(+k); e.preventDefault(); }
+  else if(k === 'backspace'){ if(!trial.done){ trial.answer.pop(); paintLane(); paintActs(); } e.preventDefault(); }
+  else if(k === 'enter'){ e.preventDefault(); trial.done ? nextTrial() : check(); }
+  else if(k === ' '){ e.preventDefault(); playTake(); }
+  else if(k === 'c'){ playChords(); }
+  else if(k === 'm'){ playMelodyPass(); }
+  else if(k === 'l' && trial.done){ playLine(); }
+  else if(k === 'd'){ (Sing.isOpen() && Sing.kind() === 'drone') ? Sing.close() : openSing('drone'); }
+  else if(k === 's'){ Sing.isOpen() ? Sing.close() : openSing(); }
+  else if(k === 'escape'){ stopAll(); }
+});
+
+function unlock(){
+  audio();
+  if(ctx.state === 'suspended') ctx.resume();
+  setTimeout(() => { try{ buildBufs(); }catch(e){} }, 40);
+  window.removeEventListener('pointerdown', unlock);
+  window.removeEventListener('touchstart', unlock);
+}
+window.addEventListener('pointerdown', unlock);
+window.addEventListener('touchstart', unlock);
+
+/* ============================ sing it back ============================
+   The pitch engine from Nail the Pitch, pointed at this phrase. Before you
+   answer, the blocks are unlabelled: you are told only whether you are on
+   the note, never which degree it is — finding that is still your job.
+   After you check, the same line comes back with its numbers. */
+const HOSTED = 'https://kushawng.github.io/ear-training/melodic-ear/';
+let singNb = null;
+
+function homeMidi(pc){ return 55 + (((pc - 55) % 12) + 12) % 12; }     /* G3–F♯4: in reach of most voices */
+function singTargets(numbers){
+  const key = trial.key, root = melRoot(key), out = [];
+  if(!numbers && S.settings.singHome)
+    out.push({pc:key.pc, midi:homeMidi(key.pc), label:'1', cap:'home', nb:null});
+  trial.phrase.m.forEach(([step, beats], i) => {
+    const midi = root + semis(step);
+    out.push({pc:((midi % 12) + 12) % 12, midi, nb:i,
+              label:numbers ? String(degOf(step)) : '?',
+              cap:numbers ? noteName(step, key) : rhythmName(beats)});
+  });
+  return out;
+}
+/* ---- singing over a tonic drone ----------------------------------------
+   The oldest trick in the book and still the best one. With the tonic
+   sounding underneath, a degree stops being a distance you measure and
+   becomes a quality you recognise: the 7th leans, the 4th aches, the 5th
+   sits still. So this mode shows the numbers rather than hiding them — it is
+   not a test, it is where a number turns into a feeling. The hold is long
+   on purpose: you have to stay on the note while it rubs against home. */
+function droneScaleSet(dir){
+  const k = trial.key, root = melRoot(k);
+  const steps = dir > 0 ? [0, 1, 2, 3, 4, 5, 6, 7] : [7, 6, 5, 4, 3, 2, 1, 0];
+  return {name:dir > 0 ? 'The scale up' : 'The scale down',
+    targets:steps.map(st => {
+      const midi = root + semis(st);
+      return {pc:((midi % 12) + 12) % 12, midi, label:String(degOf(st)), cap:noteName(st, k)};
+    }),
+    sub:(dir > 0
+      ? 'Walk up the scale over the drone, holding each degree until you can feel what it does to the tonic underneath. '
+      : 'Walk back down. Descending is harder — going up you can feel your way, coming down you have to know where you are going. ') +
+      'Do not rush: the point is not to hit the note, it is to stay on it long enough to recognise it next time.',
+    done:'Again, slower. The degrees you cannot sit still on are the ones your ear does not own yet.'};
+}
+function openSingDrone(){
+  /* the tonic sounds as soon as the panel opens — you want to be hearing
+     home before you sing anything, and before the microphone is even on */
+  setDrone(true, theKey());
+  Sing.open({
+    kind:'drone', title:'Sing over the drone', tonicPc:trial.key.pc,
+    reveal:true, drone:true, lockMs:1200, gate:0.010, onWord:'Held — feel it',
+    sets:[
+      {name:'This phrase', targets:singTargets(true),
+       sub:'The phrase you just heard, sung over the tonic. Same notes, but now each one is held against home long enough to feel its colour rather than just its pitch.',
+       done:'Now sing it once more with the drone off, and see whether the colours stayed with you.'},
+      droneScaleSet(1), droneScaleSet(-1)
+    ]
+  });
+}
+function openSing(mode){
+  if(mode === 'drone') return openSingDrone();
+  mode = mode || (trial.done ? 'numbers' : 'back');
+  const back = mode === 'back';
+  Sing.open({
+    kind:mode, tonicPc:trial.key.pc, reveal:!back,
+    title:back ? 'Sing the line back' : 'Sing it with the numbers',
+    sets:[{targets:singTargets(!back),
+      sub:back
+        ? (S.settings.singHome ? 'Find home first: sing 1. Then sing the phrase back, one note at a time. ' : 'Sing the phrase back, one note at a time. ') +
+          'Hold each note until it locks. Replay the take as often as you like — listening pauses while the guitar plays.'
+        : 'The same line with its degrees showing. Sing each one and notice where it sits against home: this is how a number becomes a sound you can hear in your head.',
+      done:back ? (trial.done ? '' : 'Now name what you sang on the pad below.') : 'Sing it once more without looking, then move on.'}]
+  });
+}
+function playNoteMidi(midi){
+  audio();
+  if(ctx.state === 'suspended') ctx.resume();
+  const sr = ctx.sampleRate, n = Math.ceil(2 * sr);
+  const L = new Float32Array(n), R = new Float32Array(n);
+  pluck(L, R, sr, 0.01, mtof(midi), 1.5, 0.9, 0, mulberry32(hash('hint' + midi)), false);
+  const b = toBuf(L, R, n, 0.8 / Math.max(peakOf(L, R, n), 1e-6), 1.5);
+  stopAll();
+  const s = ctx.createBufferSource(); s.buffer = b; s.connect(bodyIn); s.start(); live.push(s);
+  return 1.5;
+}
+function paintSingTally(){
+  $('sgNotes').textContent = S.sing.tune + ' / ' + S.sing.notes;
+  $('sgLines').textContent = S.sing.clean + ' / ' + S.sing.lines;
+}
+Sing.init({
+  mount:'sing', name:'Melodic Ear', hosted:HOSTED,
+  ctx:() => ctx, audio:() => audio(),
+  tol:() => S.settings.singTol,
+  playNote:playNoteMidi,
+  onListen:on => {
+    /* a drone mode keeps the tonic sounding; every other mode silences it so
+       the microphone only ever hears the voice */
+    if(on) Sing.wantsDrone() ? setDrone(true, theKey()) : (drone && setDrone(false));
+    else S.settings.drone ? setDrone(true, theKey()) : setDrone(false);
+  },
+  onMic:on => { $('singBtn').classList.toggle('sing-on', on); $('moSing').classList.toggle('pri', on); },
+  onFocus:t => {
+    singNb = t && t.nb != null ? t.nb : null;
+    document.querySelectorAll('.nb.singing').forEach(e => e.classList.remove('singing'));
+    const e = singNb != null && document.querySelector('.nb[data-i="' + singNb + '"]');
+    if(e){
+      e.classList.add('singing');
+      /* on a phone the take scrolls sideways: keep the block you are singing in view */
+      const sc = document.querySelector('.sc-scroll');
+      if(e.offsetLeft < sc.scrollLeft || e.offsetLeft + e.offsetWidth > sc.scrollLeft + sc.clientWidth)
+        sc.scrollTo({left:Math.max(0, e.offsetLeft - 24), behavior:'smooth'});
+    }
+  },
+  onClose:() => { $('singBtn').classList.remove('sing-on'); $('moSing').classList.remove('pri'); S.settings.drone ? setDrone(true, theKey()) : setDrone(false); },
+  onResult:r => {
+    S.sing.notes += r.n; S.sing.tune += r.ok; S.sing.lines++;
+    if(r.ok === r.n) S.sing.clean++;
+    save(); paintSingTally();
+  }
+});
+(function(){
+  const dv = document.getElementById('droneVol');
+  dv.value = S.settings.droneVol;
+  dv.addEventListener('input', () => {
+    S.settings.droneVol = +dv.value; save();
+    if(drone) setDrone(true, theKey());          /* re-voice at the new level */
+  });
+  sw('swFifth', () => S.settings.droneFifth !== false, v => {
+    S.settings.droneFifth = v;
+    if(drone) setDrone(true, theKey());        /* re-voice at once */
+  });
+  document.getElementById('droneBtn').onclick = () =>
+    (Sing.isOpen() && Sing.kind() === 'drone') ? Sing.close() : openSing('drone');
+})();
+$('singBtn').addEventListener('click', () => openSing('back'));
+$('rvSing').addEventListener('click', () => openSing('numbers'));
+$('moSing').addEventListener('click', () => { Sing.isOpen() ? Sing.close() : openSing(); });
+
+newTrial();
+if(S.settings.drone) setDrone(true, theKey());
+</script>
+</body>
+</html>

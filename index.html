@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ear Training</title>
+<meta name="description" content="Three ear training tools for guitarists: chord function, scale degrees, and pitch.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ear Training">
+<meta name="theme-color" content="#EDECE8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16181A" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{
+  --bg:#EDECE8; --surface:#F7F6F3; --surface-2:#E4E3DE; --line:#D2D1CB; --line-strong:#B6B5AE;
+  --ink:#1B1D1E; --ink-2:#4A4E51; --muted:#71767A;
+  --brass:#8A5E10; --brass-soft:#C8952F; --brass-wash:rgba(200,149,47,.16);
+  --steel:#31677E; --steel-wash:rgba(49,103,126,.13);
+  --on-brass:#FBFAF7;
+  --shadow:0 1px 2px rgba(20,22,24,.08),0 8px 24px -16px rgba(20,22,24,.22);
+  --serif:"Newsreader",Georgia,"Times New Roman",serif;
+  --sans:"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#16181A; --surface:#1E2124; --surface-2:#252A2D; --line:#2E3236; --line-strong:#3D4347;
+    --ink:#E4E3DE; --ink-2:#BFC2C2; --muted:#8C9096;
+    --brass:#D8A63C; --brass-soft:#C8952F; --brass-wash:rgba(216,166,60,.14);
+    --steel:#7FB0C6; --steel-wash:rgba(127,176,198,.12);
+    --on-brass:#16181A;
+    --shadow:0 1px 0 rgba(255,255,255,.03),0 14px 30px -20px rgba(0,0,0,.8);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#16181A; --surface:#1E2124; --surface-2:#252A2D; --line:#2E3236; --line-strong:#3D4347;
+  --ink:#E4E3DE; --ink-2:#BFC2C2; --muted:#8C9096;
+  --brass:#D8A63C; --brass-soft:#C8952F; --brass-wash:rgba(216,166,60,.14);
+  --steel:#7FB0C6; --steel-wash:rgba(127,176,198,.12);
+  --on-brass:#16181A;
+  --shadow:0 1px 0 rgba(255,255,255,.03),0 14px 30px -20px rgba(0,0,0,.8);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55;
+  -webkit-font-smoothing:antialiased;padding:0 0 56px}
+.wrap{max-width:860px;margin:0 auto;padding:0 20px}
+.eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+
+header{border-bottom:1px solid var(--line);margin-bottom:30px}
+.hd{padding:34px 0 20px}
+h1{font-family:var(--serif);font-size:38px;font-weight:600;letter-spacing:-.015em;margin:4px 0 0;line-height:1.05}
+.lede{margin:11px 0 0;font-size:15.5px;color:var(--ink-2);max-width:60ch}
+
+.tools{display:flex;flex-direction:column;gap:14px;margin-bottom:34px}
+a.tool{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;
+  text-decoration:none;color:inherit;padding:18px 20px;border:1px solid var(--line);border-radius:5px;
+  background:var(--surface);box-shadow:var(--shadow);transition:border-color .16s,background .16s}
+a.tool:hover{border-color:var(--brass-soft);background:var(--brass-wash)}
+a.tool:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.num{font-family:var(--mono);font-size:11px;color:var(--brass);letter-spacing:.1em;align-self:start;padding-top:5px}
+.tool h2{font-family:var(--serif);font-size:23px;font-weight:600;margin:0;letter-spacing:-.01em}
+.tool p{margin:4px 0 0;font-size:13.5px;color:var(--ink-2);line-height:1.5}
+.tool .tags{margin:9px 0 0;display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+  border:1px solid var(--line-strong);border-radius:2px;padding:3px 7px}
+.tag.sing{color:var(--steel);border-color:var(--steel)}
+.go{font-family:var(--mono);font-size:18px;color:var(--brass)}
+
+.panel{border:1px solid var(--line);border-left:3px solid var(--steel);border-radius:3px;
+  background:var(--surface);padding:16px 19px;margin-bottom:18px}
+.panel h3{margin:0 0 8px;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--muted);font-weight:500}
+.panel p{margin:0 0 9px;font-size:13.5px;color:var(--ink-2);line-height:1.55;max-width:66ch}
+.panel p:last-child{margin-bottom:0}
+.panel b{color:var(--ink);font-weight:600}
+code{font-family:var(--mono);font-size:12.5px;background:var(--surface-2);padding:1px 5px;border-radius:2px}
+footer{margin-top:30px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:12.5px}
+@media (max-width:560px){
+  h1{font-size:30px}
+  a.tool{grid-template-columns:auto minmax(0,1fr);gap:12px;padding:16px}
+  .go{display:none}
+}
+</style>
+</head>
+<body>
+
+<header><div class="wrap hd">
+  <span class="eyebrow">Ear training</span>
+  <h1>Train the ear, not the eye</h1>
+  <p class="lede">Three tools that work the same way: everything is heard against a home note, nothing is named until you have named it yourself, and your own voice is part of the exercise.</p>
+</div></header>
+
+<div class="wrap">
+  <nav class="tools">
+    <a class="tool" href="relative-ear/">
+      <span class="num">01</span>
+      <span>
+        <h2>Relative Ear</h2>
+        <p>Two progressions, one chord swapped. Work out which one holds the chord being asked about — then sing into that chord and take it apart, tone by tone.</p>
+        <span class="tags"><span class="tag">chord function</span><span class="tag">comparison</span><span class="tag sing">singing</span></span>
+      </span>
+      <span class="go" aria-hidden="true">→</span>
+    </a>
+    <a class="tool" href="melodic-ear/">
+      <span class="num">02</span>
+      <span>
+        <h2>Melodic Ear</h2>
+        <p>Chords set the key, then a short phrase plays over them. Sing it back before you name a single note, then call the degrees. The range widens from <em>1 2 3</em> to the whole scale, one progression at a time.</p>
+        <span class="tags"><span class="tag">scale degrees</span><span class="tag">melody</span><span class="tag sing">singing</span></span>
+      </span>
+      <span class="go" aria-hidden="true">→</span>
+    </a>
+    <a class="tool" href="nail-the-pitch/">
+      <span class="num">03</span>
+      <span>
+        <h2>Nail the Pitch</h2>
+        <p>A plain pitch monitor. Sing, and the note you are actually on is drawn against the note you were aiming for — with the tuning reference yours to set, from A=432 to A=440.</p>
+        <span class="tags"><span class="tag">intonation</span><span class="tag">piano roll</span><span class="tag sing">singing</span></span>
+      </span>
+      <span class="go" aria-hidden="true">→</span>
+    </a>
+  </nav>
+
+  <div class="panel">
+    <h3>Before you start</h3>
+    <p><b>Singing needs the microphone, and the microphone needs a real page.</b> All three tools ask for it the first time you tap a sing button. Allow it once and the browser remembers. Everything except singing works without it.</p>
+    <p><b>On a phone, add it to your home screen.</b> In Safari tap Share → <b>Add to Home Screen</b>; in Chrome, the menu → <b>Add to Home screen</b>. It then opens full-screen, one tap away, and keeps its microphone permission.</p>
+    <p><b>Headphones help but are not required.</b> Each tool stops listening while its own guitar is playing, so the microphone never mistakes the speaker for your voice.</p>
+  </div>
+
+  <footer>Progress is kept in this browser, on this device — clearing site data clears it, and your phone and laptop keep separate records.</footer>
+</div>
+
+</body>
+</html>
