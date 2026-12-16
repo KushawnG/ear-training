@@ -889,7 +889,7 @@ function setDrone(on, key){
     const og = ctx.createGain(); og.gain.value = v.gain / sum;
     os.connect(og); og.connect(lpf); os.start(); return os;
   });
-  g.gain.setTargetAtTime(0.045 + 0.125 * (S.settings.droneVol != null ? S.settings.droneVol : 0.45), ctx.currentTime, .4);
+  g.gain.setTargetAtTime(0.06 + 0.16 * (S.settings.droneVol != null ? S.settings.droneVol : 0.45), ctx.currentTime, .4);
   drone = {o, g};
 }
 
@@ -1378,8 +1378,10 @@ function nextTrial(silent){
   document.getElementById('ask').hidden = false;
   const prev = trial && trial.key;
   newTrial();
-  if(S.settings.drone && !Sing.listening() && (!prev || prev.pc !== trial.key.pc)) setDrone(true, trial.key);
-  if(Sing.isOpen()) openSing('into');
+  /* A sounding drone follows the key, however it was started. */
+  if(drone){ if(!prev || prev.pc !== trial.key.pc) setDrone(true, trial.key); }
+  else if(S.settings.drone && !Sing.listening()) setDrone(true, trial.key);
+  if(Sing.isOpen()) openSing(Sing.kind() === 'drone' ? 'drone' : 'into');
   if(ctx && !silent) setTimeout(() => playOrder([0, 1]), 120);
 }
 document.addEventListener('keydown', e => {
